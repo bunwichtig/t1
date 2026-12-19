@@ -1,0 +1,73 @@
+[
+  {
+    "id": "k1", "nr": "10001", "typ": "firma", "anredeId": "firma", "firma": "Hanse Immobilienverwaltung GmbH", "vorname": "", "nachname": "", "zusatz": "Objektbetreuung Nord",
+    "strasse": "Am Sandtorkai 40", "plz": "20457", "ort": "Hamburg", "land": "DE",
+    "telefon": "040 987654-0", "email": "info@hanse-immo.example", "web": "www.hanse-immo.example",
+    "ustId": "DE811111111", "steuernr": "", "gruppeId": "hausverwaltung", "rabatt": 0, "preislisteId": "rahmen", "status": "aktiv",
+    "notizen": "Rahmenvertrag seit 2024. Rechnungen nur per E-Mail an buchhaltung@hanse-immo.example.",
+    "finanzen": { "kontoinhaber": "Hanse Immobilienverwaltung GmbH", "iban": "DE89370400440532013000", "bic": "COBADEFFXXX", "bank": "Demo-Bank Hamburg",
+      "sepaMandatRef": "", "sepaMandatDatum": "", "sepaArt": "", "zahlungsbedingungId": "30_2_10", "kreditlimit": 25000, "debitorKonto": "10001", "leitwegId": "" },
+    "ansprechpartner": [
+      { "id": "ap1", "anredeId": "frau", "vorname": "Katrin", "nachname": "Brandt", "funktionId": "objektleitung", "abteilung": "Technik", "telefon": "040 987654-21", "mobil": "0171 1111111", "email": "k.brandt@hanse-immo.example", "geburtstag": "1979-04-12", "haupt": true, "objektIds": ["o1"] },
+      { "id": "ap2", "anredeId": "herr", "vorname": "Jonas", "nachname": "Wiese", "funktionId": "buchhaltung", "abteilung": "Rechnungswesen", "telefon": "040 987654-40", "mobil": "", "email": "buchhaltung@hanse-immo.example", "geburtstag": "", "haupt": false, "objektIds": [] },
+      { "id": "ap3", "anredeId": "herr", "vorname": "Dieter", "nachname": "Krohn", "funktionId": "hausmeister", "abteilung": "", "telefon": "", "mobil": "0160 2222222", "email": "", "geburtstag": "1965-11-02", "haupt": false, "objektIds": ["o2"] }
+    ]
+  },
+  {
+    "id": "k2", "nr": "10002", "typ": "firma", "anredeId": "firma", "firma": "Zahnarztpraxis Dr. Lehmann", "vorname": "", "nachname": "", "zusatz": "",
+    "strasse": "Mecklenburgstraße 8", "plz": "19053", "ort": "Schwerin", "land": "DE",
+    "telefon": "0385 555010", "email": "praxis@dr-lehmann.example", "web": "",
+    "ustId": "", "steuernr": "090/222/33333", "gruppeId": "gewerbe", "rabatt": 3, "preislisteId": "standard", "status": "aktiv",
+    "notizen": "Reinigung nur nach 18 Uhr, Schlüssel beim Empfang.",
+    "finanzen": { "kontoinhaber": "Dr. Henrik Lehmann", "iban": "DE44500105175407324931", "bic": "INGDDEFFXXX", "bank": "Demo-Bank",
+      "sepaMandatRef": "GW-M-10002-01", "sepaMandatDatum": "2025-03-01", "sepaArt": "CORE", "zahlungsbedingungId": "lastschrift7", "kreditlimit": 5000, "debitorKonto": "10002", "leitwegId": "" },
+    "ansprechpartner": [
+      { "id": "ap4", "anredeId": "herr", "vorname": "Henrik", "nachname": "Lehmann", "funktionId": "gf", "abteilung": "", "telefon": "0385 555010", "mobil": "", "email": "praxis@dr-lehmann.example", "geburtstag": "", "haupt": true, "objektIds": ["o3"] },
+      { "id": "ap5", "anredeId": "frau", "vorname": "Sina", "nachname": "Peters", "funktionId": "verwaltung", "abteilung": "Empfang", "telefon": "0385 555011", "mobil": "", "email": "", "geburtstag": "1992-08-30", "haupt": false, "objektIds": ["o3"] }
+    ]
+  },
+  {
+    "id": "k3", "nr": "10003", "typ": "firma", "anredeId": "firma", "firma": "Landeshauptstadt Schwerin", "vorname": "", "nachname": "", "zusatz": "Fachdienst Schulen",
+    "strasse": "Am Packhof 2–6", "plz": "19053", "ort": "Schwerin", "land": "DE",
+    "telefon": "0385 545-0", "email": "schulen@schwerin.example", "web": "",
+    "ustId": "DE137111111", "steuernr": "", "gruppeId": "oeffentlich", "rabatt": 0, "preislisteId": "oeffentlich", "status": "aktiv",
+    "notizen": "E-Rechnungspflicht: Leitweg-ID immer angeben.",
+    "finanzen": { "kontoinhaber": "", "iban": "", "bic": "", "bank": "",
+      "sepaMandatRef": "", "sepaMandatDatum": "", "sepaArt": "", "zahlungsbedingungId": "30_2_10", "kreditlimit": 0, "debitorKonto": "10003", "leitwegId": "13004000-SCHULEN-42" },
+    "ansprechpartner": [
+      { "id": "ap6", "anredeId": "frau", "vorname": "Anke", "nachname": "Voß", "funktionId": "verwaltung", "abteilung": "Gebäudemanagement", "telefon": "0385 545-1234", "mobil": "", "email": "a.voss@schwerin.example", "geburtstag": "", "haupt": true, "objektIds": ["o4"] }
+    ]
+  },
+  {
+    "id": "k4", "nr": "10004", "typ": "privat", "anredeId": "familie", "firma": "", "vorname": "Ole", "nachname": "Petersen", "zusatz": "",
+    "strasse": "Seeweg 3", "plz": "19069", "ort": "Pinnow", "land": "DE",
+    "telefon": "03860 12345", "email": "ole.petersen@mail.example", "web": "",
+    "ustId": "", "steuernr": "", "gruppeId": "privat", "rabatt": 0, "preislisteId": "standard", "status": "aktiv",
+    "notizen": "",
+    "finanzen": { "kontoinhaber": "", "iban": "", "bic": "", "bank": "",
+      "sepaMandatRef": "", "sepaMandatDatum": "", "sepaArt": "", "zahlungsbedingungId": "14netto", "kreditlimit": 1000, "debitorKonto": "10004", "leitwegId": "" },
+    "ansprechpartner": []
+  },
+  {
+    "id": "k5", "nr": "10005", "typ": "firma", "anredeId": "firma", "firma": "Nordclean Service GmbH", "vorname": "", "nachname": "", "zusatz": "",
+    "strasse": "Industriestraße 17", "plz": "23966", "ort": "Wismar", "land": "DE",
+    "telefon": "03841 77770", "email": "einkauf@nordclean.example", "web": "",
+    "ustId": "DE299999999", "steuernr": "", "gruppeId": "subunternehmer", "rabatt": 0, "preislisteId": "standard", "status": "aktiv",
+    "notizen": "Wir arbeiten als Sub für Nordclean → § 13b (Gebäudereinigung an Gebäudereiniger).",
+    "finanzen": { "kontoinhaber": "", "iban": "", "bic": "", "bank": "",
+      "sepaMandatRef": "", "sepaMandatDatum": "", "sepaArt": "", "zahlungsbedingungId": "30_3_7_2_14", "kreditlimit": 10000, "debitorKonto": "10005", "leitwegId": "" },
+    "ansprechpartner": [
+      { "id": "ap7", "anredeId": "herr", "vorname": "Malte", "nachname": "Rieck", "funktionId": "einkauf", "abteilung": "", "telefon": "03841 77771", "mobil": "", "email": "einkauf@nordclean.example", "geburtstag": "", "haupt": true, "objektIds": [] }
+    ]
+  },
+  {
+    "id": "k6", "nr": "10006", "typ": "firma", "anredeId": "firma", "firma": "Café Möwe KG", "vorname": "", "nachname": "", "zusatz": "",
+    "strasse": "Schlossstraße 21", "plz": "19053", "ort": "Schwerin", "land": "DE",
+    "telefon": "", "email": "", "web": "",
+    "ustId": "", "steuernr": "", "gruppeId": "gewerbe", "rabatt": 0, "preislisteId": "standard", "status": "gesperrt",
+    "notizen": "Gesperrt wegen offener Posten (Testdatensatz).",
+    "finanzen": { "kontoinhaber": "", "iban": "", "bic": "", "bank": "",
+      "sepaMandatRef": "", "sepaMandatDatum": "", "sepaArt": "", "zahlungsbedingungId": "14netto", "kreditlimit": 0, "debitorKonto": "10006", "leitwegId": "" },
+    "ansprechpartner": []
+  }
+]

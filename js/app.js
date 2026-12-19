@@ -1,0 +1,42 @@
+// Einstieg: Daten laden, Hash-Router (#/kunden/k1 …), Navigation.
+import { init, lokal } from './store.js';
+import * as V from './views.js';
+import { $, $$, toast } from './ui.js';
+
+const ROUTES = {
+  '': V.dashboard, kunden: [V.kundenListe, V.kundeDetail], objekte: [V.objekteListe, V.objektDetail],
+  artikel: [V.artikelListe, V.artikelDetail], auftraege: [V.auftraegeListe, V.auftragDetail],
+  belege: [V.belegeListe, (el, p, q) => p[0] === 'neu' ? V.belegNeu(el, p, q) : V.belegDetail(el, p, q)],
+  einstellungen: [V.einstellungen, V.einstellungen], daten: V.daten
+};
+
+let aktuell = location.hash;
+function route() {
+  if (V.state.dirty && location.hash !== aktuell) {
+    if (!confirm('Ungespeicherte Änderungen verwerfen?')) { history.replaceState(null, '', aktuell); return; }
+    V.state.dirty = false;
+  }
+  aktuell = location.hash;
+  const [pfad, qs] = location.hash.replace(/^#\/?/, '').split('?');
+  const [seite, ...params] = pfad.split('/').filter(Boolean);
+  const q = new URLSearchParams(qs || '');
+  const r = ROUTES[seite || ''];
+  const main = $('#view'), el = document.createElement('div');
+  el.className = 'page'; main.replaceChildren(el);
+  $$('#nav a').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#/' + (seite || '')));
+  document.body.classList.remove('menu');
+  try {
+    if (!r) el.innerHTML = '<p>Seite nicht gefunden.</p>';
+    else if (Array.isArray(r)) (params.length || seite === 'einstellungen' ? r[1] : r[0])(el, params, q);
+    else r(el, params, q);
+  } catch (e) { console.error(e); el.innerHTML = `<div class="msg err">Fehler: ${e.message}</div>`; }
+  main.scrollTop = 0; window.scrollTo(0, 0);
+  $('#lokal').hidden = !lokal.size;
+}
+
+window.addEventListener('hashchange', route);
+window.addEventListener('beforeunload', e => { if (V.state.dirty) { e.preventDefault(); e.returnValue = ''; } });
+document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 's') { const b = $('#save'); if (b) { e.preventDefault(); b.click(); } } });
+$('#burger').onclick = () => document.body.classList.toggle('menu');
+
+init().then(route).catch(e => { $('#view').innerHTML = `<div class="msg err">Daten konnten nicht geladen werden: ${e.message}</div>`; });

@@ -1,0 +1,50 @@
+# T1 – Auftrags- und Objektverwaltung (Gebäudereinigung)
+
+Nachbau im Stil von Softlink Professional. Läuft ohne Build direkt im Browser (Vanilla JS, ES-Module).
+Live: https://bunwichtig.github.io/dev/t1/
+
+## Aufbau
+
+| Pfad | Inhalt |
+|---|---|
+| `index.html`, `css/app.css` | Oberfläche, Druck-Layout A4 |
+| `js/app.js` | Start, Hash-Router (`#/kunden/k1`) |
+| `js/store.js` | Datenhaltung: JSON + localStorage, Adapter für spätere REST/MySQL-API |
+| `js/schema.js` | Felddefinitionen aller Formulare und Konfigurationslisten |
+| `js/calc.js` | Rechenkern (Positionen, Steuer, Zahlungsbedingungen) |
+| `js/nummern.js` | Nummernkreise mit Platzhaltern und Prüfziffern |
+| `js/beleg.js` | Belege anlegen, kopieren, festschreiben (Snapshot) |
+| `js/zugferd.js` | ZUGFeRD-XML (EN 16931 / Extended), kommentiert mit BT-Nummern |
+| `js/positionen.js`, `js/views.js`, `js/ui.js` | Positionseditor, Seiten, Bausteine |
+| `data/*.json` | Festdaten (config, kunden, objekte, artikel, auftraege, belege) |
+| `sql/schema.sql` | Entwurf MySQL/MariaDB-Schema |
+| `tools/` | Seed-Skript, XML-Export, Validator |
+
+## Datenmodell
+Kunde → Objekte → Aufträge → Belege. Ein Objekt trägt Objekt-, Rechnungs- und Lieferanschrift,
+Steuerfall und Zahlungsbedingung. Vorrang: Beleg → Auftrag → Objekt → Kunde.
+
+Belege: Angebot, Auftragsbestätigung, Lieferschein (nur Material, ohne Preise), Rechnung, Gutschrift/Korrektur.
+Entwurf = editierbar, live verknüpft. Festschreiben = Nummer ziehen + alles einfrieren (`snapshot`), danach unveränderbar.
+
+Verträge (`art: vertrag`): Positionen mit Menge je Einsatz + Intervall. Monatsrechnung = Menge × Einsätze/Monat.
+
+## Nummernkreise
+`{P}` Präfix · `{F}` Filiale · `{JJJJ}` `{JJ}` `{MM}` `{TT}` · `{KD}` Kundennr. · `{OB}` Objektnr. · `{N:5}` lfd. Nr. ·
+`{PZ}` Luhn-Prüfziffer · `{PZA}` alphanumerisches Prüfzeichen (ISO 7064 Mod 37,36). Zähler jährlich oder fortlaufend.
+
+## E-Rechnung (ZUGFeRD)
+- Profile: **EN 16931 (Comfort)** und **Extended**, Syntax UN/CEFACT CII.
+- Vor dem Export prüft die App die Pflichtangaben und nennt fehlende Felder mit BT-Nummer.
+- Steuerfälle: normal (S), § 13b Reverse Charge (AE, VATEX-EU-AE), Kleinunternehmer § 19 (E).
+- Skonto steht in BT-20 im deutschen Format `#SKONTO#TAGE=10#PROZENT=2.00#`.
+- Extended: weicht die Rechnungsanschrift vom Kunden ab, wird der Kunde Käufer und die Rechnungsanschrift `InvoiceeTradeParty`.
+- Geprüft mit den offiziellen XSD- und Schematron-Dateien (ZUGFeRD 2.6 / EN 16931), siehe `tools/validate.py`.
+- Noch offen: PDF/A-3 mit eingebetteter XML (Hybrid-PDF).
+
+## Lokal testen
+```bash
+python3 -m http.server 8000   # im Ordner dev/, dann http://localhost:8000/t1/
+node t1/tools/seed-belege.js  # Demo-Belege neu erzeugen
+node t1/tools/xml-test.js     # XML aller Demo-Rechnungen nach tools/out/
+```

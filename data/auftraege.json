@@ -1,0 +1,58 @@
+[
+  {
+    "id": "au1", "nr": "AU-2026-001", "objektId": "o1", "titel": "Unterhaltsreinigung Bürohaus Speicherstadt", "art": "vertrag", "statusId": "aktiv",
+    "datum": "2026-01-05", "von": "2026-01-01", "bis": "", "bestellnr": "PO-HI-2026-117", "steuerfallId": "", "zahlungsbedingungId": "", "notiz": "Abrechnung monatlich nachträglich.",
+    "positionen": [
+      { "id": "p1", "typ": "titel", "bezeichnung": "Unterhaltsreinigung" },
+      { "id": "p2", "typ": "artikel", "artikelId": "a1", "nr": "L1001", "bezeichnung": "Unterhaltsreinigung Büroflächen", "langtext": "3.–5. OG, je Einsatz 2,5 Std.", "menge": 2.5, "einheitId": "std", "preis": 30.88, "rabatt": 0, "mwstId": "19", "artId": "leistung", "flag": "normal", "intervallId": "3xwoche" },
+      { "id": "p3", "typ": "artikel", "artikelId": "a3", "nr": "L1003", "bezeichnung": "Glasreinigung innen und außen", "langtext": "Fensterflächen gesamt 420 m², quartalsweise", "menge": 420, "einheitId": "m2", "preis": 2.76, "rabatt": 0, "mwstId": "19", "artId": "leistung", "flag": "normal", "intervallId": "quartal" },
+      { "id": "p4", "typ": "zwischensumme", "bezeichnung": "Summe Reinigung" },
+      { "id": "p5", "typ": "titel", "bezeichnung": "Verbrauchsmaterial" },
+      { "id": "p6", "typ": "artikel", "artikelId": "a10", "nr": "M2002", "bezeichnung": "Handtuchpapier Zickzack, 2-lagig", "langtext": "", "menge": 4, "einheitId": "kart", "preis": 37.91, "rabatt": 0, "mwstId": "19", "artId": "material", "flag": "normal", "intervallId": "monatlich" },
+      { "id": "p7", "typ": "zwischensumme", "bezeichnung": "Summe Material" }
+    ]
+  },
+  {
+    "id": "au2", "nr": "AU-2026-002", "objektId": "o3", "titel": "Grundreinigung Praxis inkl. Material", "art": "einzel", "statusId": "angebot",
+    "datum": "2026-12-10", "von": "2027-01-02", "bis": "2027-01-03", "bestellnr": "", "steuerfallId": "", "zahlungsbedingungId": "", "notiz": "Zwischen den Jahren, Praxis geschlossen.",
+    "positionen": [
+      { "id": "p1", "typ": "text", "bezeichnung": "Durchführung am 02./03.01.2027 außerhalb der Sprechzeiten." },
+      { "id": "p2", "typ": "artikel", "artikelId": "a2", "nr": "L1002", "bezeichnung": "Grundreinigung Hartboden inkl. Neubeschichtung", "langtext": "Behandlungsräume 1–4, Flur, Wartezimmer", "menge": 165, "einheitId": "m2", "preis": 4.80, "rabatt": 5, "mwstId": "19", "artId": "leistung", "flag": "normal", "intervallId": "" },
+      { "id": "p3", "typ": "artikel", "artikelId": "a5", "nr": "L1005", "bezeichnung": "Teppichreinigung Sprühextraktion", "langtext": "Büro Praxisleitung", "menge": 18, "einheitId": "m2", "preis": 3.60, "rabatt": 0, "mwstId": "19", "artId": "leistung", "flag": "normal", "intervallId": "" },
+      { "id": "p4", "typ": "artikel", "artikelId": "a6", "nr": "L1006", "bezeichnung": "Bauendreinigung / Sonderreinigung", "langtext": "Optional: Lampen und Lüftungsgitter, nach Aufwand", "menge": 4, "einheitId": "std", "preis": 38.00, "rabatt": 0, "mwstId": "19", "artId": "leistung", "flag": "bedarf", "intervallId": "" },
+      { "id": "p5", "typ": "artikel", "artikelId": "a11", "nr": "M2003", "bezeichnung": "Flächendesinfektion VAH-gelistet, 1 l", "langtext": "", "menge": 12, "einheitId": "stk", "preis": 11.50, "rabatt": 0, "mwstId": "19", "artId": "material", "flag": "normal", "intervallId": "" },
+      { "id": "p6", "typ": "artikel", "artikelId": "a9", "nr": "M2001", "bezeichnung": "Allzweckreiniger 10-l-Kanister", "langtext": "", "menge": 2, "einheitId": "stk", "preis": 29.90, "rabatt": 0, "mwstId": "19", "artId": "material", "flag": "alternativ", "intervallId": "" }
+    ]
+  },
+  {
+    "id": "au3", "nr": "AU-2026-003", "objektId": "o2", "titel": "Treppenhausreinigung Lindenhof", "art": "vertrag", "statusId": "aktiv",
+    "datum": "2026-03-01", "von": "2026-03-01", "bis": "", "bestellnr": "", "steuerfallId": "", "zahlungsbedingungId": "", "notiz": "",
+    "positionen": [
+      { "id": "p1", "typ": "artikel", "artikelId": "a4", "nr": "L1004", "bezeichnung": "Treppenhausreinigung je Haus", "langtext": "Haus 1, 2 und 3", "menge": 3, "einheitId": "einsatz", "preis": 39.90, "rabatt": 0, "mwstId": "19", "artId": "leistung", "flag": "normal", "intervallId": "woechentlich" },
+      { "id": "p2", "typ": "artikel", "artikelId": "a7", "nr": "L1007", "bezeichnung": "Winterdienst – Räumen und Streuen", "langtext": "nach Bedarf, Abrechnung nach Einsätzen", "menge": 1, "einheitId": "einsatz", "preis": 61.75, "rabatt": 0, "mwstId": "19", "artId": "leistung", "flag": "bedarf", "intervallId": "" }
+    ]
+  },
+  {
+    "id": "au4", "nr": "AU-2026-004", "objektId": "o4", "titel": "Glasreinigung Grundschule – Sommerferien", "art": "einzel", "statusId": "erledigt",
+    "datum": "2026-06-02", "von": "2026-07-20", "bis": "2026-07-24", "bestellnr": "BANF-2026-0815", "steuerfallId": "", "zahlungsbedingungId": "", "notiz": "",
+    "positionen": [
+      { "id": "p1", "typ": "artikel", "artikelId": "a3", "nr": "L1003", "bezeichnung": "Glasreinigung innen und außen", "langtext": "Alle Klassenräume, Aula, Turnhalle", "menge": 980, "einheitId": "m2", "preis": 2.67, "rabatt": 0, "mwstId": "19", "artId": "leistung", "flag": "normal", "intervallId": "" },
+      { "id": "p2", "typ": "artikel", "artikelId": "a13", "nr": "G3001", "bezeichnung": "Hubsteiger-Miete je Tag", "langtext": "Aula-Fensterfront", "menge": 2, "einheitId": "einsatz", "preis": 225.40, "rabatt": 0, "mwstId": "19", "artId": "geraet", "flag": "normal", "intervallId": "" }
+    ]
+  },
+  {
+    "id": "au5", "nr": "AU-2026-005", "objektId": "o6", "titel": "Hallenreinigung als Subunternehmer", "art": "einzel", "statusId": "erledigt",
+    "datum": "2026-11-02", "von": "2026-11-09", "bis": "2026-11-13", "bestellnr": "NC-4471", "steuerfallId": "", "zahlungsbedingungId": "", "notiz": "",
+    "positionen": [
+      { "id": "p1", "typ": "artikel", "artikelId": "a6", "nr": "L1006", "bezeichnung": "Bauendreinigung / Sonderreinigung", "langtext": "Hallenboden und Büroriegel nach Umbau", "menge": 64, "einheitId": "std", "preis": 38.00, "rabatt": 0, "mwstId": "19", "artId": "leistung", "flag": "normal", "intervallId": "" },
+      { "id": "p2", "typ": "artikel", "artikelId": "a12", "nr": "M2004", "bezeichnung": "Müllbeutel 120 l, Rolle à 25", "langtext": "", "menge": 6, "einheitId": "stk", "preis": 5.90, "rabatt": 0, "mwstId": "19", "artId": "material", "flag": "normal", "intervallId": "" }
+    ]
+  },
+  {
+    "id": "au6", "nr": "AU-2026-006", "objektId": "o5", "titel": "Fensterputz Frühjahr", "art": "einzel", "statusId": "anfrage",
+    "datum": "2026-12-18", "von": "", "bis": "", "bestellnr": "", "steuerfallId": "", "zahlungsbedingungId": "", "notiz": "Kunde ruft im März wieder an.",
+    "positionen": [
+      { "id": "p1", "typ": "artikel", "artikelId": "a3", "nr": "L1003", "bezeichnung": "Glasreinigung innen und außen", "langtext": "", "menge": 45, "einheitId": "m2", "preis": 2.90, "rabatt": 0, "mwstId": "19", "artId": "leistung", "flag": "normal", "intervallId": "" }
+    ]
+  }
+]

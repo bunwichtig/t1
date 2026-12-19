@@ -1,0 +1,403 @@
+// Alle Seiten der Anwendung. Jede Seite: (el, params) => void, rendert in el.
+import { esc, eur, num2, dDE, today, uid, clone, byId, nameOf, getP } from './util.js';
+import { db, put, del, save, exportAlles, importAlles, zuruecksetzen, lokal, SAMMLUNGEN } from './store.js';
+import { $, $$, formular, binde, tabelle, toast, download, badge, feld, optionen } from './ui.js';
+import { KUNDE, ANSPRECHPARTNER, OBJEKT, ARTIKEL, AUFTRAG, BELEG_KOPF, FIRMA, CFG_LISTEN } from './schema.js';
+import { positionsEditor } from './positionen.js';
+import { kontext, kundenName, ausAuftrag, leererBeleg, kopiereBeleg, festschreiben } from './beleg.js';
+import { berechne } from './calc.js';
+import { erzeugeXML, PROFILE } from './zugferd.js';
+import { formatNummer, naechsteNummer } from './nummern.js';
+
+export const state = { dirty: false };
+const go = h => { if (location.hash === h) window.dispatchEvent(new HashChangeEvent('hashchange')); else location.hash = h; };
+const kopf = (titel, sub = '', aktionen = '') => `<div class="ph"><div><h1>${titel}</h1>${sub ? `<p class="mut">${sub}</p>` : ''}</div><div class="acts">${aktionen}</div></div>`;
+const naechsteNr = (list, start, pre = '') => {
+  const max = list.reduce((m, x) => Math.max(m, Number(String(x.nr).replace(/\D/g, '')) || 0), start);
+  return pre ? pre + String(max + 1).padStart(4, '0') : String(max + 1);
+};
+const suche = (ph = 'Suchen …') => `<input type="search" class="q" placeholder="${ph}" autocomplete="off">`;
+function filterbar(el, rows) {
+  const q = $('.q', el); if (!q) return;
+  q.addEventListener('input', () => { const s = q.value.toLowerCase(); $$('tbody tr', el).forEach(tr => tr.hidden = s && !tr.textContent.toLowerCase().includes(s)); });
+}
+function klickbar(el) {
+  el.addEventListener('click', e => { const tr = e.target.closest('tr[data-href]'); if (tr && !e.target.closest('a,button,input,select')) go(tr.dataset.href); });
+  el.addEventListener('keydown', e => { const tr = e.target.closest('tr[data-href]'); if (tr && e.key === 'Enter') go(tr.dataset.href); });
+}
+const belegStatus = b => b.status === 'entwurf' ? badge('Entwurf', 'gelb') : b.status === 'storniert' ? badge('storniert', 'rot') : badge('gebucht', 'gruen');
+const belegSumme = b => (b.snapshot ? b.snapshot.summen : kontext(b, db).summen).brutto;
+const belegKunde = b => b.snapshot?.kunde?.name || kundenName(byId(db.kunden, b.kundeId));
+const artName = id => nameOf(db.config.belegarten, id, id);
+
+/** Speichern-Leiste mit Dirty-Anzeige */
+function speicherLeiste(el, onSave, extra = '') {
+  el.insertAdjacentHTML('beforeend', `<div class="savebar"><span class="mut" id="dirty"></span>${extra}<button class="btn" id="save">Speichern</button></div>`);
+  const mark = () => { state.dirty = true; $('#dirty').textContent = '● ungespeicherte Änderungen'; };
+  $('#save').onclick = async () => { try { await onSave(); } catch (e) { return; } state.dirty = false; const d = $('#dirty'); if (d) d.textContent = ''; toast('Gespeichert'); };
+  return mark;
+}
+
+// =============================== Übersicht ===============================
+export function dashboard(el) {
+  const re = db.belege.filter(b => b.art === 'RE' && b.status === 'gebucht');
+  const offen = re.filter(b => !b.bezahlt);
+  const vertr = db.auftraege.filter(a => a.art === 'vertrag' && a.statusId === 'aktiv');
+  const vol = vertr.reduce((s, a) => s + a.positionen.filter(p => p.typ === 'artikel' && (p.flag || 'normal') === 'normal')
+    .reduce((t, p) => t + p.menge * (byId(db.config.intervalle, p.intervallId)?.proMonat || 1) * p.preis * (1 - (p.rabatt || 0) / 100), 0), 0);
+  const kach = (z, l, h) => `<a class="tile" href="${h}"><b>${z}</b><span>${l}</span></a>`;
+  el.innerHTML = kopf('Übersicht', `${db.config.firma.name} · Stand ${dDE(today())}`) +
+    `<div class="tiles">${kach(db.kunden.length, 'Kunden', '#/kunden')}${kach(db.objekte.length, 'Objekte', '#/objekte')}${kach(db.auftraege.length, 'Aufträge', '#/auftraege')}${kach(db.artikel.length, 'Artikel', '#/artikel')}
+      ${kach(eur(offen.reduce((s, b) => s + b.snapshot.summen.brutto, 0)), `offene Rechnungen (${offen.length})`, '#/belege?art=RE')}${kach(eur(vol), `Vertragsvolumen / Monat netto (${vertr.length})`, '#/auftraege')}</div>
+    <h2>Letzte Belege</h2>` +
+    tabelle([{ l: 'Datum', v: b => dDE(b.datum) }, { l: 'Art', v: b => artName(b.art) }, { l: 'Nummer', v: b => b.nr || '—' }, { l: 'Kunde', v: belegKunde },
+      { l: 'Status', v: belegStatus, html: true }, { l: 'Betrag', v: b => eur(belegSumme(b)), r: true }],
+      [...db.belege].sort((a, b) => (b.datum + b.erstellt).localeCompare(a.datum + a.erstellt)).slice(0, 8), b => '#/belege/' + b.id) +
+    `<h2>Aktive Verträge</h2>` + tabelle([{ l: 'Nr.', v: a => a.nr }, { l: 'Titel', v: a => a.titel }, { l: 'Objekt', v: a => byId(db.objekte, a.objektId)?.bezeichnung || '' }], vertr, a => '#/auftraege/' + a.id);
+  klickbar(el);
+}
+
+// =============================== Kunden ===============================
+export function kundenListe(el) {
+  el.innerHTML = kopf('Kunden', `${db.kunden.length} Einträge`, `${suche()}<a class="btn" href="#/kunden/neu">+ Kunde</a>`) +
+    tabelle([{ l: 'Nr.', v: k => k.nr }, { l: 'Name', v: k => kundenName(k) }, { l: 'Ort', v: k => `${k.plz} ${k.ort}` }, { l: 'Gruppe', v: k => nameOf(db.config.kundengruppen, k.gruppeId) },
+      { l: 'Ansprechp.', v: k => (k.ansprechpartner || []).length, r: true }, { l: 'Objekte', v: k => db.objekte.filter(o => o.kundeId === k.id).length, r: true },
+      { l: 'Status', v: k => k.status === 'gesperrt' ? badge('gesperrt', 'rot') : badge('aktiv', 'gruen'), html: true }], db.kunden, k => '#/kunden/' + k.id);
+  filterbar(el); klickbar(el);
+}
+
+export function kundeDetail(el, [id]) {
+  const neu = id === 'neu';
+  const k = neu ? { id: uid('k'), nr: naechsteNr(db.kunden, 10000), typ: 'firma', anredeId: 'firma', status: 'aktiv', land: 'DE', gruppeId: 'gewerbe', preislisteId: 'standard', rabatt: 0,
+    finanzen: { zahlungsbedingungId: '14netto' }, ansprechpartner: [] } : clone(byId(db.kunden, id));
+  if (!k) { el.innerHTML = '<p>Kunde nicht gefunden.</p>'; return; }
+  const objekte = db.objekte.filter(o => o.kundeId === k.id);
+  const render = () => {
+    el.innerHTML = kopf(neu ? 'Neuer Kunde' : esc(kundenName(k)), neu ? '' : `Kunde ${esc(k.nr)}`, neu ? '' : `<a class="btn ghost" href="#/objekte/neu?kunde=${k.id}">+ Objekt</a><button class="btn ghost danger" id="del">Löschen</button>`) +
+      `<form class="frm" onsubmit="return false">${formular(KUNDE, k)}
+       <fieldset class="sec"><legend>Ansprechpartner (${k.ansprechpartner.length})</legend><div id="aps"></div><button type="button" class="btn s ghost" id="apadd">+ Ansprechpartner</button></fieldset></form>
+       ${neu ? '' : `<h2>Objekte</h2>${tabelle([{ l: 'Nr.', v: o => o.nr }, { l: 'Bezeichnung', v: o => o.bezeichnung }, { l: 'Art', v: o => nameOf(db.config.objektarten, o.objektartId) }, { l: 'Ort', v: o => o.objektadresse.ort }], objekte, o => '#/objekte/' + o.id)}
+       <h2>Belege</h2>${tabelle([{ l: 'Datum', v: b => dDE(b.datum) }, { l: 'Art', v: b => artName(b.art) }, { l: 'Nummer', v: b => b.nr || '—' }, { l: 'Status', v: belegStatus, html: true }, { l: 'Betrag', v: b => eur(belegSumme(b)), r: true }],
+         db.belege.filter(b => b.kundeId === k.id), b => '#/belege/' + b.id)}`}`;
+    aps();
+    binde($('form', el), k, () => mark());
+    $('#apadd').onclick = () => { k.ansprechpartner.push({ id: uid('ap'), anredeId: 'herr', vorname: '', nachname: '', haupt: !k.ansprechpartner.length, objektIds: [] }); aps(); mark(); };
+    if (!neu) $('#del').onclick = async () => {
+      if (objekte.length || db.belege.some(b => b.kundeId === k.id)) return toast('Kunde hat Objekte oder Belege – erst diese entfernen oder Status „gesperrt“ setzen.', 'err');
+      if (confirm('Kunde wirklich löschen?')) { await del('kunden', k.id); state.dirty = false; go('#/kunden'); }
+    };
+    klickbar(el);
+  };
+  const aps = () => {
+    $('#aps', el).innerHTML = k.ansprechpartner.map((a, i) => `<div class="card ap" data-ap="${i}"><div class="g4">${ANSPRECHPARTNER.map(f => feld(f, a[f.k], `ansprechpartner.${i}.${f.k}`)).join('')}
+      <div class="fld w4"><label>Zuständig für Objekte</label><div class="chips">${objekte.map(o => `<label class="chk"><input type="checkbox" data-frei="1" data-obj="${o.id}" data-api="${i}"${(a.objektIds || []).includes(o.id) ? ' checked' : ''}> ${esc(o.bezeichnung)}</label>`).join('') || '<span class="mut">Kunde hat noch keine Objekte.</span>'}</div></div></div>
+      <button type="button" class="btn s ghost danger" data-apdel="${i}">Entfernen</button></div>`).join('') || '<p class="mut">Noch keine Ansprechpartner.</p>';
+  };
+  el.addEventListener('change', e => {
+    const c = e.target.closest('[data-obj]');
+    if (c) { const a = k.ansprechpartner[c.dataset.api]; a.objektIds = c.checked ? [...new Set([...(a.objektIds || []), c.dataset.obj])] : (a.objektIds || []).filter(x => x !== c.dataset.obj); mark(); }
+    const h = e.target.closest('[data-k$=".haupt"]');
+    if (h && h.checked) { const i = Number(h.dataset.k.split('.')[1]); k.ansprechpartner.forEach((a, j) => a.haupt = j === i); aps(); }
+  });
+  el.addEventListener('click', e => { const d = e.target.closest('[data-apdel]'); if (d) { k.ansprechpartner.splice(Number(d.dataset.apdel), 1); aps(); mark(); } });
+  render();
+  const mark = speicherLeiste(el, async () => {
+    if (db.kunden.some(x => x.nr === k.nr && x.id !== k.id)) { toast('Kundennummer schon vergeben', 'err'); throw new Error('dup'); }
+    await put('kunden', clone(k)); if (neu) go('#/kunden/' + k.id);
+  });
+}
+
+// =============================== Objekte ===============================
+export function objekteListe(el) {
+  el.innerHTML = kopf('Objekte', `${db.objekte.length} Einträge`, `${suche()}<a class="btn" href="#/objekte/neu">+ Objekt</a>`) +
+    tabelle([{ l: 'Nr.', v: o => o.nr }, { l: 'Bezeichnung', v: o => o.bezeichnung }, { l: 'Kunde', v: o => kundenName(byId(db.kunden, o.kundeId)) }, { l: 'Art', v: o => nameOf(db.config.objektarten, o.objektartId) },
+      { l: 'Leistungsort', v: o => `${o.objektadresse.strasse}, ${o.objektadresse.ort}` }, { l: 'Aufträge', v: o => db.auftraege.filter(a => a.objektId === o.id).length, r: true }], db.objekte, o => '#/objekte/' + o.id);
+  filterbar(el); klickbar(el);
+}
+
+export function objektDetail(el, [id], q) {
+  const neu = id === 'neu';
+  const leerAdr = () => ({ abweichend: false, name: '', zusatz: '', strasse: '', plz: '', ort: '', land: 'DE' });
+  let o;
+  if (neu) {
+    const kd = byId(db.kunden, q.get('kunde')) || db.kunden[0];
+    o = { id: uid('o'), nr: naechsteNr(db.objekte, 0, 'OB-'), kundeId: kd?.id, bezeichnung: '', objektartId: 'buero', filialeId: db.config.firma.standardFilialeId, status: 'aktiv', steuerfallId: 'normal', zahlungsbedingungId: '',
+      objektadresse: { ...leerAdr(), name: kd ? kundenName(kd) : '', strasse: kd?.strasse || '', plz: kd?.plz || '', ort: kd?.ort || '' }, rechnungsadresse: leerAdr(), lieferadresse: leerAdr() };
+  } else o = clone(byId(db.objekte, id));
+  if (!o) { el.innerHTML = '<p>Objekt nicht gefunden.</p>'; return; }
+  const kd = byId(db.kunden, o.kundeId);
+  const aps = (kd?.ansprechpartner || []).filter(a => (a.objektIds || []).includes(o.id));
+  el.innerHTML = kopf(neu ? 'Neues Objekt' : esc(o.bezeichnung), neu ? '' : `${esc(o.nr)} · Kunde <a href="#/kunden/${kd?.id}">${esc(kundenName(kd))}</a>`,
+    neu ? '' : `<a class="btn ghost" href="#/auftraege/neu?objekt=${o.id}">+ Auftrag</a><a class="btn ghost" href="#/belege/neu?objekt=${o.id}">+ freier Beleg</a><button class="btn ghost danger" id="del">Löschen</button>`) +
+    `<form class="frm" onsubmit="return false">${formular(OBJEKT, o)}</form>
+    ${neu ? '' : `<h2>Ansprechpartner für dieses Objekt</h2>${aps.length ? `<div class="tw"><table class="list"><tbody>${aps.map(a => `<tr><td>${esc(a.vorname)} ${esc(a.nachname)}</td><td>${esc(nameOf(db.config.funktionen, a.funktionId))}</td><td>${esc(a.telefon || a.mobil)}</td><td>${esc(a.email)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="mut">Zuordnung beim Kunden unter „Ansprechpartner“.</p>'}
+    <h2>Aufträge</h2>${tabelle([{ l: 'Nr.', v: a => a.nr }, { l: 'Titel', v: a => a.titel }, { l: 'Art', v: a => a.art === 'vertrag' ? 'Vertrag' : 'Einzel' }, { l: 'Status', v: a => nameOf(db.config.auftragsstatus, a.statusId) }],
+      db.auftraege.filter(a => a.objektId === o.id), a => '#/auftraege/' + a.id)}
+    <h2>Belege</h2>${tabelle([{ l: 'Datum', v: b => dDE(b.datum) }, { l: 'Art', v: b => artName(b.art) }, { l: 'Nummer', v: b => b.nr || '—' }, { l: 'Status', v: belegStatus, html: true }, { l: 'Betrag', v: b => eur(belegSumme(b)), r: true }],
+      db.belege.filter(b => b.objektId === o.id), b => '#/belege/' + b.id)}`}`;
+  const abw = () => ['rechnungsadresse', 'lieferadresse'].forEach(p => $$(`[data-k^="${p}."]:not([data-k$="abweichend"])`, el).forEach(i => i.closest('.fld').classList.toggle('aus', !o[p].abweichend)));
+  binde($('form', el), o, (k) => { mark(); if (k.endsWith('abweichend')) abw(); });
+  abw(); klickbar(el);
+  if (!neu) $('#del').onclick = async () => {
+    if (db.auftraege.some(a => a.objektId === o.id) || db.belege.some(b => b.objektId === o.id)) return toast('Objekt hat Aufträge oder Belege.', 'err');
+    if (confirm('Objekt löschen?')) { await del('objekte', o.id); state.dirty = false; go('#/objekte'); }
+  };
+  const mark = speicherLeiste(el, async () => { await put('objekte', clone(o)); if (neu) go('#/objekte/' + o.id); });
+}
+
+// =============================== Artikel ===============================
+export function artikelListe(el) {
+  el.innerHTML = kopf('Artikel', `${db.artikel.length} Einträge`, `${suche()}<a class="btn" href="#/artikel/neu">+ Artikel</a>`) +
+    tabelle([{ l: 'Nr.', v: a => a.nr }, { l: 'Bezeichnung', v: a => a.bezeichnung }, { l: 'Art', v: a => nameOf(db.config.artikelarten, a.artId) }, { l: 'Gruppe', v: a => nameOf(db.config.artikelgruppen, a.gruppeId) },
+      { l: 'Einh.', v: a => nameOf(db.config.einheiten, a.einheitId) }, { l: 'EK', v: a => num2(a.ek), r: true }, { l: 'VK', v: a => num2(a.vk), r: true },
+      { l: 'Marge', v: a => a.vk ? Math.round((a.vk - a.ek) / a.vk * 100) + ' %' : '', r: true }, { l: 'Bestand', v: a => a.bestand ?? '', r: true }], db.artikel, a => '#/artikel/' + a.id);
+  filterbar(el); klickbar(el);
+}
+
+export function artikelDetail(el, [id]) {
+  const neu = id === 'neu';
+  const a = neu ? { id: uid('a'), nr: '', bezeichnung: '', artId: 'leistung', gruppeId: '', einheitId: 'std', ek: 0, vk: 0, mwstId: '19', langtext: '', aktiv: true } : clone(byId(db.artikel, id));
+  if (!a) { el.innerHTML = '<p>Artikel nicht gefunden.</p>'; return; }
+  el.innerHTML = kopf(neu ? 'Neuer Artikel' : esc(a.bezeichnung), neu ? '' : esc(a.nr), neu ? '' : '<button class="btn ghost danger" id="del">Löschen</button>') +
+    `<form class="frm" onsubmit="return false">${formular(ARTIKEL, a)}</form><p class="mut" id="marge"></p>`;
+  const marge = () => $('#marge').textContent = a.vk ? `Rohertrag ${eur(a.vk - a.ek)} je Einheit · Marge ${Math.round((a.vk - a.ek) / a.vk * 100)} %` + (a.minuten ? ` · ${eur(a.vk / a.minuten * 60)} je Stunde` : '') : '';
+  binde($('form', el), a, () => { mark(); marge(); }); marge();
+  if (!neu) $('#del').onclick = async () => { if (confirm('Artikel löschen? Bestehende Positionen behalten ihre Werte.')) { await del('artikel', a.id); state.dirty = false; go('#/artikel'); } };
+  const mark = speicherLeiste(el, async () => {
+    if (!a.nr) { toast('Artikelnummer fehlt', 'err'); throw new Error(); }
+    await put('artikel', clone(a)); if (neu) go('#/artikel/' + a.id);
+  });
+}
+
+// =============================== Aufträge ===============================
+export function auftraegeListe(el) {
+  el.innerHTML = kopf('Aufträge & Verträge', `${db.auftraege.length} Einträge`, `${suche()}<a class="btn" href="#/auftraege/neu">+ Auftrag</a>`) +
+    tabelle([{ l: 'Nr.', v: a => a.nr }, { l: 'Titel', v: a => a.titel }, { l: 'Objekt', v: a => byId(db.objekte, a.objektId)?.bezeichnung || '' },
+      { l: 'Kunde', v: a => kundenName(byId(db.kunden, byId(db.objekte, a.objektId)?.kundeId)) }, { l: 'Art', v: a => a.art === 'vertrag' ? badge('Vertrag', 'blau') : 'Einzel', html: true },
+      { l: 'Status', v: a => nameOf(db.config.auftragsstatus, a.statusId) }, { l: 'Netto', v: a => eur(berechne(a.positionen, 'normal', db.config).netto), r: true }], db.auftraege, a => '#/auftraege/' + a.id);
+  filterbar(el); klickbar(el);
+}
+
+export function auftragDetail(el, [id], q) {
+  const neu = id === 'neu';
+  const a = neu ? { id: uid('au'), nr: `AU-${today().slice(0, 4)}-${String(db.auftraege.length + 1).padStart(3, '0')}`, objektId: q.get('objekt') || db.objekte[0]?.id, titel: '', art: 'einzel', statusId: 'anfrage',
+    datum: today(), von: '', bis: '', bestellnr: '', steuerfallId: '', zahlungsbedingungId: '', notiz: '', positionen: [] } : clone(byId(db.auftraege, id));
+  if (!a) { el.innerHTML = '<p>Auftrag nicht gefunden.</p>'; return; }
+  const objekt = () => byId(db.objekte, a.objektId), kunde = () => byId(db.kunden, objekt()?.kundeId);
+  const arten = db.config.belegarten;
+  const monat = (() => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; })();
+  const belege = db.belege.filter(b => b.auftragId === a.id);
+  el.innerHTML = kopf(neu ? 'Neuer Auftrag' : esc(a.titel || a.nr), neu ? '' : `${esc(a.nr)} · <a href="#/objekte/${a.objektId}">${esc(objekt()?.bezeichnung)}</a> · ${esc(kundenName(kunde()))}`,
+    neu ? '' : '<button class="btn ghost danger" id="del">Löschen</button>') +
+    `<form class="frm" onsubmit="return false">${formular(AUFTRAG, a)}</form>
+     <h2>Positionen</h2><div id="pos"></div>
+     ${neu ? '' : `<div class="card belegbox"><h3>Beleg erzeugen</h3><p class="mut">Erzeugt einen Entwurf, den du prüfen und dann festschreiben kannst. Lieferschein enthält nur Material.</p>
+       <div class="acts left">${arten.filter(x => x.id !== 'GS').map(x => `<button class="btn s ${x.id === 'RE' ? '' : 'ghost'}" data-beleg="${x.id}">${esc(x.name)}</button>`).join('')}</div>
+       <div class="acts left vertragszeile"${a.art === 'vertrag' ? '' : ' hidden'}><label class="mut">Monatsrechnung für</label><input type="month" id="monat" value="${monat}"><button class="btn s" data-beleg="RE" data-monat="1">Monatsrechnung erzeugen</button></div></div>
+       <h2>Belege zu diesem Auftrag</h2>${tabelle([{ l: 'Datum', v: b => dDE(b.datum) }, { l: 'Art', v: b => artName(b.art) }, { l: 'Nummer', v: b => b.nr || '—' }, { l: 'Zeitraum', v: b => b.leistungVon ? dDE(b.leistungVon) + '–' + dDE(b.leistungBis) : '' }, { l: 'Status', v: belegStatus, html: true }, { l: 'Betrag', v: b => eur(belegSumme(b)), r: true }], belege, b => '#/belege/' + b.id)}`}`;
+  const steuerfall = () => a.steuerfallId || objekt()?.steuerfallId || 'normal';
+  let pe = positionsEditor($('#pos', el), a.positionen, { vertrag: a.art === 'vertrag', steuerfall, kunde, onChange: () => mark() });
+  binde($('form', el), a, k => {
+    mark();
+    if (k === 'art') {
+      const neuEl = document.createElement('div'); neuEl.id = 'pos'; $('#pos', el).replaceWith(neuEl);
+      pe = positionsEditor(neuEl, a.positionen, { vertrag: a.art === 'vertrag', steuerfall, kunde, onChange: () => mark() });
+      const vz = $('.vertragszeile', el); if (vz) vz.hidden = a.art !== 'vertrag';
+    }
+    if (k === 'steuerfallId' || k === 'objektId') pe.render();
+  });
+  klickbar(el);
+  el.addEventListener('click', async e => {
+    const b = e.target.closest('[data-beleg]'); if (!b) return;
+    if (state.dirty) { await put('auftraege', clone(a)); state.dirty = false; $('#dirty').textContent = ''; }
+    const beleg = ausAuftrag(db, a, b.dataset.beleg, b.dataset.monat ? { monat: $('#monat').value } : {});
+    if (!beleg.positionen.length) return toast('Keine passenden Positionen (Lieferschein braucht Material-Positionen).', 'err');
+    await put('belege', beleg); go('#/belege/' + beleg.id);
+  });
+  if (!neu) $('#del').onclick = async () => { if (belege.length) return toast('Auftrag hat Belege.', 'err'); if (confirm('Auftrag löschen?')) { await del('auftraege', a.id); state.dirty = false; go('#/auftraege'); } };
+  const mark = speicherLeiste(el, async () => { await put('auftraege', clone(a)); if (neu) go('#/auftraege/' + a.id); });
+}
+
+// =============================== Belege ===============================
+export function belegeListe(el, _, q) {
+  const art = q.get('art') || '';
+  const list = db.belege.filter(b => !art || b.art === art).sort((x, y) => (y.datum + (y.nr || 'zzz')).localeCompare(x.datum + (x.nr || 'zzz')));
+  el.innerHTML = kopf('Belege', 'Angebote, Auftragsbestätigungen, Lieferscheine, Rechnungen', `${suche()}<a class="btn" href="#/belege/neu">+ freier Beleg</a>`) +
+    `<div class="tabs">${[['', 'Alle'], ...db.config.belegarten.map(a => [a.id, a.name])].map(([id, n]) => `<a href="#/belege${id ? '?art=' + id : ''}"${id === art ? ' aria-current="page"' : ''}>${esc(n)} <small>${db.belege.filter(b => !id || b.art === id).length}</small></a>`).join('')}</div>` +
+    tabelle([{ l: 'Datum', v: b => dDE(b.datum) }, { l: 'Art', v: b => artName(b.art) }, { l: 'Nummer', v: b => b.nr || '—' }, { l: 'Kunde', v: belegKunde },
+      { l: 'Betreff', v: b => b.titel }, { l: 'Status', v: b => belegStatus(b) + (b.bezahlt ? ' ' + badge('bezahlt', 'gruen') : ''), html: true }, { l: 'Brutto', v: b => eur(belegSumme(b)), r: true }], list, b => '#/belege/' + b.id);
+  filterbar(el); klickbar(el);
+}
+
+export function belegNeu(el, _, q) {
+  el.innerHTML = kopf('Freier Beleg', 'Ohne Auftrag – Positionen frei erfassen') +
+    `<form class="frm" onsubmit="return false"><div class="g4">
+      ${feld({ k: 'art', l: 'Belegart', t: 'select', opts: 'cfg:belegarten', w: 2 }, 'RE')}
+      ${feld({ k: 'objektId', l: 'Objekt (bestimmt Kunde und Anschriften)', t: 'select', opts: d => d.objekte.map(o => [o.id, `${o.nr} · ${o.bezeichnung}`]), w: 2 }, q.get('objekt') || db.objekte[0]?.id)}
+     </div><div class="acts left"><button class="btn" id="mk">Entwurf anlegen</button></div></form>`;
+  $('#mk').onclick = async () => { const b = leererBeleg(db, $('[data-k="art"]').value, $('[data-k="objektId"]').value); await put('belege', b); go('#/belege/' + b.id); };
+}
+
+export function belegDetail(el, [id]) {
+  const b0 = byId(db.belege, id); if (!b0) { el.innerHTML = '<p>Beleg nicht gefunden.</p>'; return; }
+  return b0.status === 'entwurf' ? belegEntwurf(el, clone(b0)) : belegAnsicht(el, b0);
+}
+
+function belegEntwurf(el, b) {
+  const art = byId(db.config.belegarten, b.art);
+  const objekt = byId(db.objekte, b.objektId), kunde = () => byId(db.kunden, b.kundeId);
+  const vorschau = () => naechsteNummer(db.config, b.art, { datum: b.datum, filiale: byId(db.config.filialen, objekt?.filialeId)?.kuerzel, kundennr: kunde()?.nr, objektnr: objekt?.nr }).nr;
+  el.innerHTML = kopf(`${esc(art.name)} – Entwurf`, `${esc(kundenName(kunde()))} · ${esc(objekt?.bezeichnung || '')}${b.auftragId ? ` · <a href="#/auftraege/${b.auftragId}">Auftrag</a>` : ''}`,
+    `<button class="btn ghost danger" id="del">Entwurf löschen</button><button class="btn ghost" id="pv">Vorschau</button><button class="btn" id="fix">Festschreiben</button>`) +
+    `<p class="hinweis">Nächste Nummer beim Festschreiben: <b id="nrv">${esc(vorschau())}</b>. Danach ist der Beleg unveränderbar (GoBD); Korrekturen per Gutschrift/Storno.</p>
+     <form class="frm" onsubmit="return false">${formular(BELEG_KOPF, b)}</form><h2>Positionen</h2><div id="pos"></div><div id="pvw"></div>`;
+  const steuerfall = () => kontext(b, db).steuerfall.id;
+  positionsEditor($('#pos', el), b.positionen, { steuerfall, kunde, onChange: () => mark() });
+  binde($('form', el), b, k => { mark(); if (k === 'datum') $('#nrv').textContent = vorschau(); });
+  $('#del').onclick = async () => { if (confirm('Entwurf löschen?')) { await del('belege', b.id); state.dirty = false; go(b.auftragId ? '#/auftraege/' + b.auftragId : '#/belege'); } };
+  $('#pv').onclick = () => { const v = $('#pvw'); v.innerHTML = v.innerHTML ? '' : `<h2>Vorschau</h2><div class="paper">${dokument(b, kontext(b, db))}</div>`; };
+  $('#fix').onclick = async () => {
+    if (!b.positionen.some(p => p.typ === 'artikel')) return toast('Keine Positionen.', 'err');
+    if (!confirm(`${art.name} jetzt mit Nummer ${vorschau()} festschreiben?`)) return;
+    festschreiben(db, b); await save('config'); await put('belege', b); state.dirty = false; toast(`${art.name} ${b.nr} festgeschrieben`); window.dispatchEvent(new HashChangeEvent('hashchange'));
+  };
+  const mark = speicherLeiste(el, async () => { await put('belege', clone(b)); });
+}
+
+function belegAnsicht(el, b) {
+  const k = b.snapshot, art = k.art || byId(db.config.belegarten, b.art);
+  const istRE = !!art.untdid;
+  const folge = db.config.belegarten.filter(x => x.id !== b.art);
+  el.innerHTML = kopf(`${esc(art.name)} ${esc(b.nr)}`, `${esc(k.kunde?.name || '')} · ${dDE(b.datum)} · ${belegStatus(b)}${b.bezahlt ? ' ' + badge('bezahlt ' + dDE(b.bezahlt), 'gruen') : ''}`,
+    `<button class="btn ghost" id="print">Drucken / PDF</button>${istRE ? '<button class="btn" id="xml">E-Rechnung (XML)</button>' : ''}`) +
+    `<div class="split"><div class="paper">${dokument(b, k)}</div><aside class="side-card">
+      ${istRE ? `<div class="card"><h3>ZUGFeRD / E-Rechnung</h3>
+        <div class="fld"><label>Profil</label><select id="prof">${Object.entries(PROFILE).map(([id, p]) => `<option value="${id}">${esc(p.name)}</option>`).join('')}</select></div>
+        <div id="pruef"></div><div class="acts left"><button class="btn s" id="xml2">XML herunterladen</button><button class="btn s ghost" id="xmlz">XML anzeigen</button></div>
+        <p class="mut small">PDF/A-3 mit eingebetteter XML folgt im nächsten Schritt. Die XML allein ist bereits eine gültige E-Rechnung (CII).</p></div>` : ''}
+      <div class="card"><h3>Weiter</h3><p class="mut small">Kopie als neuer Entwurf:</p><div class="acts left">${folge.map(x => `<button class="btn s ghost" data-copy="${x.id}">→ ${esc(x.name)}</button>`).join('')}</div></div>
+      ${istRE && b.status === 'gebucht' ? `<div class="card"><h3>Zahlung</h3>${b.bezahlt ? `<p>Bezahlt am ${dDE(b.bezahlt)}</p><button class="btn s ghost" id="unpaid">Zahlung zurücknehmen</button>` : `<p class="mut small">Fällig ${dDE(k.zahlung.faellig)}</p><button class="btn s" id="paid">Als bezahlt markieren</button>`}</div>` : ''}
+      ${b.status === 'gebucht' ? '<div class="card"><h3>Storno</h3><p class="mut small">Markiert den Beleg als storniert. Für Rechnungen zusätzlich eine Rechnungskorrektur anlegen.</p><button class="btn s ghost danger" id="storno">Stornieren</button></div>' : ''}
+      <div class="card"><h3>Bezüge</h3><p class="small">${k.auftrag ? `Auftrag <a href="#/auftraege/${k.auftrag.id}">${esc(k.auftrag.nr)}</a><br>` : ''}${k.objekt ? `Objekt <a href="#/objekte/${k.objekt.id}">${esc(k.objekt.nr)}</a><br>` : ''}${k.kunde ? `Kunde <a href="#/kunden/${k.kunde.id}">${esc(k.kunde.nr)}</a><br>` : ''}${b.vorgaengerId ? `Vorgänger <a href="#/belege/${b.vorgaengerId}">${esc(byId(db.belege, b.vorgaengerId)?.nr || 'Entwurf')}</a>` : ''}</p></div>
+    </aside></div><div id="xmlv"></div>`;
+  $('#print').onclick = () => window.print();
+  if (istRE) {
+    const run = () => erzeugeXML(b, k, $('#prof').value, db);
+    const pr = () => { const r = run(); $('#pruef').innerHTML = (r.fehler.length ? `<div class="msg err"><b>${r.fehler.length} Fehler – Datei wäre ungültig:</b><ul>${r.fehler.map(f => `<li>${esc(f)}</li>`).join('')}</ul></div>` : '<div class="msg ok">Pflichtangaben vollständig ✓</div>') +
+      (r.hinweise.length ? `<div class="msg warn"><b>Hinweise:</b><ul>${r.hinweise.map(f => `<li>${esc(f)}</li>`).join('')}</ul></div>` : ''); return r; };
+    pr(); $('#prof').onchange = () => { pr(); if ($('#xmlv').innerHTML) $('#xmlz').click(); };
+    const dl = () => { const r = pr(); if (r.fehler.length && !confirm('Die Prüfung meldet Fehler. Trotzdem herunterladen?')) return; download(`${b.nr}_${$('#prof').value}.xml`, r.xml); };
+    $('#xml').onclick = dl; $('#xml2').onclick = dl;
+    $('#xmlz').onclick = () => { const v = $('#xmlv'); v.innerHTML = `<h2>XML (${esc(PROFILE[$('#prof').value].name)})</h2><pre class="xml">${esc(run().xml)}</pre>`; v.scrollIntoView({ behavior: 'smooth' }); };
+  }
+  el.addEventListener('click', async e => {
+    const c = e.target.closest('[data-copy]'); if (!c) return;
+    const nb = kopiereBeleg(db, { ...b, positionen: b.positionen }, c.dataset.copy); nb.snapshot = null;
+    if (!nb.positionen.length) return toast('Keine passenden Positionen für diese Belegart.', 'err');
+    await put('belege', nb); go('#/belege/' + nb.id);
+  });
+  const upd = async f => { const x = byId(db.belege, b.id); f(x); await put('belege', x); window.dispatchEvent(new HashChangeEvent('hashchange')); };
+  $('#paid') && ($('#paid').onclick = () => upd(x => x.bezahlt = today()));
+  $('#unpaid') && ($('#unpaid').onclick = () => upd(x => delete x.bezahlt));
+  $('#storno') && ($('#storno').onclick = () => confirm('Beleg stornieren?') && upd(x => x.status = 'storniert'));
+}
+
+/** A4-Belegdarstellung (Druck). Lieferschein: Lieferanschrift, ohne Preise. */
+export function dokument(b, k) {
+  const art = k.art, F = k.firma, preise = art.mitPreisen !== false;
+  const an = art.nurMaterial ? k.lieferadresse : k.rechnungsadresse;
+  const s = k.summen, einh = id => byId(k.einheiten, id)?.name || id;
+  const ap = k.kunde?.ansprechpartner;
+  const zeilen = b.positionen.map((p, i) => {
+    const z = s.zeilen[i] || {}, nr = k.posNr[i];
+    if (p.typ === 'titel') return `<tr class="d-titel"><td>${nr}</td><td colspan="${preise ? 5 : 3}"><b>${esc(p.bezeichnung)}</b></td></tr>`;
+    if (p.typ === 'text') return `<tr class="d-text"><td></td><td colspan="${preise ? 5 : 3}">${esc(p.bezeichnung).replace(/\n/g, '<br>')}</td></tr>`;
+    if (p.typ === 'zwischensumme') return preise ? `<tr class="d-zs"><td></td><td colspan="4">${esc(p.bezeichnung)}</td><td class="r">${num2(z.zwischensumme)}</td></tr>` : '';
+    const opt = (p.flag || 'normal') !== 'normal' ? ` <em>(${p.flag === 'alternativ' ? 'Alternativposition' : 'Bedarfsposition'} – nicht in der Summe)</em>` : '';
+    return `<tr><td>${nr}</td><td><b>${esc(p.bezeichnung)}</b>${opt}${p.langtext ? `<div class="lt">${esc(p.langtext).replace(/\n/g, '<br>')}</div>` : ''}<div class="anr">${esc(p.nr || '')}</div></td>
+      <td class="r">${num2(p.menge)}</td><td>${esc(einh(p.einheitId))}</td>${preise ? `<td class="r">${num2(p.preis)}${p.rabatt ? `<div class="anr">−${num2(p.rabatt)} %</div>` : ''}</td><td class="r">${num2(z.summe)}</td>` : ''}</tr>`;
+  }).join('');
+  const info = [['Nummer', b.nr || 'ENTWURF'], ['Datum', dDE(b.datum)], ['Kunden-Nr.', k.kunde?.nr], ['Objekt', k.objekt ? `${k.objekt.nr}` : ''],
+    ['Leistung', b.leistungVon ? `${dDE(b.leistungVon)}${b.leistungBis && b.leistungBis !== b.leistungVon ? ' – ' + dDE(b.leistungBis) : ''}` : ''],
+    ['Ihre Bestellung', b.bestellnr], ['Leitweg-ID', k.kunde?.leitwegId], ['Ansprechpartner', ap ? `${ap.vorname} ${ap.nachname}` : '']].filter(x => x[1]);
+  return `<div class="doc">
+    <div class="d-head"><div class="d-logo">${esc(F.name)}</div><div class="d-abs">${esc(F.strasse)} · ${esc(F.plz)} ${esc(F.ort)}<br>${esc(F.telefon)} · ${esc(F.email)}</div></div>
+    <div class="d-adr"><div class="d-absz">${esc(F.name)} · ${esc(F.strasse)} · ${esc(F.plz)} ${esc(F.ort)}</div>
+      ${an.anrede ? esc(an.anrede) + '<br>' : ''}<b>${esc(an.name)}</b><br>${an.zusatz ? esc(an.zusatz) + '<br>' : ''}${esc(an.strasse)}<br>${esc(an.plz)} ${esc(an.ort)}${an.land && an.land !== 'DE' ? '<br>' + esc(an.land) : ''}</div>
+    <table class="d-info">${info.map(([a, v]) => `<tr><td>${esc(a)}</td><td>${esc(v)}</td></tr>`).join('')}</table>
+    <h2 class="d-tit">${esc(art.name)} ${esc(b.nr || '')}</h2>
+    <p class="d-betr"><b>${esc(b.titel || '')}</b>${k.objektadresse && !art.nurMaterial ? `<br>Leistungsort: ${esc(k.objektadresse.name)}, ${esc(k.objektadresse.strasse)}, ${esc(k.objektadresse.plz)} ${esc(k.objektadresse.ort)}` : ''}</p>
+    ${b.kopftext ? `<p>${esc(b.kopftext).replace(/\n/g, '<br>')}</p>` : ''}
+    <table class="d-pos"><thead><tr><th>Pos</th><th>Bezeichnung</th><th class="r">Menge</th><th>Einh.</th>${preise ? '<th class="r">Einzel €</th><th class="r">Gesamt €</th>' : ''}</tr></thead><tbody>${zeilen}</tbody></table>
+    ${preise ? `<table class="d-sum"><tr><td>Summe netto</td><td class="r">${eur(s.netto)}</td></tr>
+      ${s.steuern.map(g => `<tr><td>${g.kat === 'AE' || g.kat === 'E' ? 'Umsatzsteuer 0 %' : `zzgl. ${num2(g.satz)} % USt. auf ${eur(g.basis)}`}</td><td class="r">${eur(g.betrag)}</td></tr>`).join('')}
+      <tr class="tot"><td>Gesamtbetrag</td><td class="r">${eur(s.brutto)}</td></tr></table>` : ''}
+    ${k.steuerfall?.kategorie !== 'S' && k.steuerfall?.hinweis ? `<p class="d-hin"><b>${esc(k.steuerfall.hinweis)}</b>${k.steuerfall.kategorie === 'AE' && k.kunde?.ustId ? ` USt-IdNr. Leistungsempfänger: ${esc(k.kunde.ustId)}` : ''}</p>` : ''}
+    ${art.untdid && k.zahlung?.text ? `<p>${esc(k.zahlung.text)}</p>` : ''}
+    ${b.fusstext ? `<p>${esc(b.fusstext).replace(/\n/g, '<br>')}</p>` : ''}
+    <div class="d-foot"><div>${esc(F.name)}<br>${esc(F.strasse)}<br>${esc(F.plz)} ${esc(F.ort)}</div><div>GF: ${esc(F.geschaeftsfuehrer)}<br>${esc(F.registergericht)} ${esc(F.hrb)}<br>USt-IdNr. ${esc(F.ustId)}</div><div>${esc(F.bank)}<br>IBAN ${esc(F.iban)}<br>BIC ${esc(F.bic)}</div></div>
+  </div>`;
+}
+
+// =============================== Einstellungen ===============================
+export function einstellungen(el, [tab = 'firma']) {
+  const tabs = [['firma', 'Firma'], ...Object.entries(CFG_LISTEN).map(([k, v]) => [k, v.titel])];
+  el.innerHTML = kopf('Einstellungen', 'Konfigurierbare Listen und Felder – alles hier landet in config.json') +
+    `<div class="tabs wrap">${tabs.map(([k, n]) => `<a href="#/einstellungen/${k}"${k === tab ? ' aria-current="page"' : ''}>${esc(n)}</a>`).join('')}</div><div id="cfg"></div>`;
+  const box = $('#cfg', el);
+  const c = clone(db.config);
+  if (tab === 'firma') {
+    box.innerHTML = `<form class="frm" onsubmit="return false">${formular(FIRMA, c.firma)}</form>`;
+    binde($('form', box), c.firma, () => mark());
+  } else {
+    const def = CFG_LISTEN[tab]; if (!def) { box.innerHTML = '<p>Unbekannt.</p>'; return; }
+    const list = c[tab];
+    const render = () => {
+      box.innerHTML = (def.info ? `<p class="hinweis">${esc(def.info)}</p>` : '') +
+        `<div class="tw"><table class="cfg"><thead><tr><th>Schlüssel</th>${def.spalten.map(s => `<th>${esc(s.l)}</th>`).join('')}<th></th></tr></thead><tbody>${list.map((r, i) => `<tr>
+          <td><input data-k="${i}.id" value="${esc(r.id)}" class="key"></td>${def.spalten.map(s => `<td>${cell(s, r[s.k], `${i}.${s.k}`)}</td>`).join('')}
+          <td><button class="btn s ghost danger" data-rm="${i}">✕</button></td></tr>`).join('')}</tbody></table></div>
+        <div class="acts left"><button class="btn s ghost" id="add">+ Eintrag</button></div>` +
+        (tab === 'belegarten' ? nummernVorschau(c) : '');
+    };
+    const cell = (s, v, k) => {
+      if (s.t === 'check') return `<input type="checkbox" data-k="${k}" data-t="check"${v ? ' checked' : ''}>`;
+      if (s.t === 'select') return `<select data-k="${k}">${optionen(s.opts).map(([a, b]) => `<option value="${esc(a)}"${String(v) === String(a) ? ' selected' : ''}>${esc(b)}</option>`).join('')}</select>`;
+      if (s.t === 'textarea') return `<textarea data-k="${k}" rows="2">${esc(v)}</textarea>`;
+      return `<input data-k="${k}" data-t="${s.t || 'text'}"${s.t === 'num' ? ' type="number" step="any"' : ''} value="${esc(v ?? '')}">`;
+    };
+    render();
+    box.addEventListener('click', e => {
+      if (e.target.id === 'add') { list.push({ id: 'neu' + (list.length + 1), name: '' }); render(); mark(); }
+      const rm = e.target.closest('[data-rm]'); if (rm && confirm('Eintrag entfernen? Datensätze, die ihn verwenden, zeigen dann nur noch den Schlüssel.')) { list.splice(Number(rm.dataset.rm), 1); render(); mark(); }
+    });
+    binde(box, list, () => { mark(); if (tab === 'belegarten') { const nv = $('#nv', box); if (nv) nv.outerHTML = nummernVorschau(c); } });
+  }
+  const mark = speicherLeiste(el, async () => {
+    if (tab !== 'firma') { const ids = c[tab].map(r => r.id); if (new Set(ids).size !== ids.length || ids.some(i => !i)) { toast('Schlüssel müssen eindeutig und gefüllt sein', 'err'); throw new Error(); } }
+    db.config = c; await save('config');
+  });
+}
+
+function nummernVorschau(c) {
+  const ctx = { datum: today(), filiale: byId(c.filialen, c.firma.standardFilialeId)?.kuerzel || 'SN', kundennr: '10001', objektnr: 'OB-0001' };
+  return `<div id="nv"><h2>Vorschau & Zählerstände</h2><div class="tw"><table class="list"><thead><tr><th>Belegart</th><th>Schema</th><th>nächste Nummer</th><th class="r">Zähler aktuell</th></tr></thead><tbody>${
+    c.belegarten.map(a => { let nr; try { nr = naechsteNummer(c, a.id, ctx); } catch (e) { nr = { nr: 'Fehler', key: '' }; }
+      return `<tr><td>${esc(a.name)}</td><td><code>${esc(a.schema)}</code></td><td><code>${esc(nr.nr)}</code></td><td class="r">${c.zaehler?.[nr.key] ?? 0} <span class="mut">(${esc(nr.key)})</span></td></tr>`; }).join('')}</tbody></table></div>
+    <p class="mut small">Vorschau mit Kunde 10001, Objekt OB-0001, Filiale ${esc(ctx.filiale)}, heutigem Datum.</p></div>`;
+}
+
+// =============================== Daten ===============================
+export function daten(el) {
+  el.innerHTML = kopf('Daten', 'Heute JSON im Browser – später MySQL') +
+    `<div class="card"><h3>Speicherort</h3><p>Festdaten liegen in <code>t1/data/*.json</code>. Deine Änderungen speichert der Browser lokal (localStorage) – sie sind nur auf diesem Gerät.</p>
+      <div class="tw"><table class="list"><thead><tr><th>Sammlung</th><th class="r">Datensätze</th><th>Quelle</th></tr></thead><tbody>${SAMMLUNGEN.map(n => `<tr><td>${n}</td><td class="r">${Array.isArray(db[n]) ? db[n].length : Object.keys(db[n]).length}</td><td>${lokal.has(n) ? badge('lokal geändert', 'gelb') : badge('Festdaten', '')}</td></tr>`).join('')}</tbody></table></div></div>
+    <div class="card"><h3>Sichern & übertragen</h3><div class="acts left"><button class="btn" id="exp">Alles exportieren (JSON)</button><label class="btn ghost">Importieren <input type="file" id="imp" accept=".json" hidden></label></div>
+      <p class="mut small">Export-Datei aufbewahren – Browserdaten können verloren gehen. Einzelne Sammlungen als Festdaten übernehmen: die Datei aufteilen und nach <code>t1/data/</code> legen.</p>
+      <div class="acts left">${SAMMLUNGEN.map(n => `<button class="btn s ghost" data-dl="${n}">${n}.json</button>`).join('')}</div></div>
+    <div class="card"><h3>Zurücksetzen</h3><p>Verwirft alle lokalen Änderungen und lädt wieder die Festdaten.</p><button class="btn ghost danger" id="rst">Auf Festdaten zurücksetzen</button></div>`;
+  $('#exp').onclick = () => download(`t1-export-${today()}.json`, JSON.stringify(exportAlles(), null, 1), 'application/json');
+  el.addEventListener('click', e => { const d = e.target.closest('[data-dl]'); if (d) download(d.dataset.dl + '.json', JSON.stringify(db[d.dataset.dl], null, 1), 'application/json'); });
+  $('#imp').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { await importAlles(JSON.parse(await f.text())); toast('Import fertig'); daten(el); } catch (err) { toast('Import fehlgeschlagen: ' + err.message, 'err'); } };
+  $('#rst').onclick = async () => { if (confirm('Alle lokalen Änderungen verwerfen?')) { await zuruecksetzen(); location.reload(); } };
+}

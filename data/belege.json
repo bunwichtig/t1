@@ -1,0 +1,2242 @@
+[
+ {
+  "id": "b4",
+  "art": "RE",
+  "nr": "RESN-2607-000420",
+  "status": "gebucht",
+  "datum": "2026-07-27",
+  "auftragId": "au4",
+  "objektId": "o4",
+  "kundeId": "k3",
+  "titel": "Glasreinigung Grundschule – Sommerferien",
+  "bestellnr": "BANF-2026-0815",
+  "leistungVon": "2026-07-20",
+  "leistungBis": "2026-07-24",
+  "steuerfallId": "",
+  "zahlungsbedingungId": "",
+  "kopftext": "Für unsere Leistungen erlauben wir uns zu berechnen:",
+  "fusstext": "Vielen Dank für Ihren Auftrag.",
+  "positionen": [
+   {
+    "id": "bp1",
+    "typ": "artikel",
+    "artikelId": "a3",
+    "nr": "L1003",
+    "bezeichnung": "Glasreinigung innen und außen",
+    "langtext": "Alle Klassenräume, Aula, Turnhalle",
+    "menge": 980,
+    "einheitId": "m2",
+    "preis": 2.67,
+    "rabatt": 0,
+    "mwstId": "19",
+    "artId": "leistung",
+    "flag": "normal",
+    "intervallId": ""
+   },
+   {
+    "id": "bp2",
+    "typ": "artikel",
+    "artikelId": "a13",
+    "nr": "G3001",
+    "bezeichnung": "Hubsteiger-Miete je Tag",
+    "langtext": "Aula-Fensterfront",
+    "menge": 2,
+    "einheitId": "einsatz",
+    "preis": 225.4,
+    "rabatt": 0,
+    "mwstId": "19",
+    "artId": "geraet",
+    "flag": "normal",
+    "intervallId": ""
+   }
+  ],
+  "vorgaengerId": "",
+  "snapshot": {
+   "art": {
+    "id": "RE",
+    "name": "Rechnung",
+    "praefix": "RE",
+    "schema": "{P}{F}-{JJ}{MM}-{N:5}{PZA}",
+    "reset": "jahr",
+    "mitPreisen": true,
+    "nurMaterial": false,
+    "mitOptionen": false,
+    "untdid": "380",
+    "kopftext": "Für unsere Leistungen erlauben wir uns zu berechnen:",
+    "fusstext": "Vielen Dank für Ihren Auftrag."
+   },
+   "firma": {
+    "name": "Glanzwerk Gebäudeservice GmbH",
+    "zusatz": "Demo-Firma – Daten erfunden",
+    "strasse": "Hafenstraße 12",
+    "plz": "19055",
+    "ort": "Schwerin",
+    "land": "DE",
+    "telefon": "0385 123456-0",
+    "email": "rechnung@glanzwerk.example",
+    "web": "www.glanzwerk.example",
+    "ustId": "DE123456789",
+    "steuernr": "090/123/45678",
+    "registergericht": "Amtsgericht Schwerin",
+    "hrb": "HRB 12345",
+    "geschaeftsfuehrer": "Mara Glanz",
+    "bank": "Demo-Sparkasse Schwerin",
+    "iban": "DE02120300000000202051",
+    "bic": "BYLADEM1001",
+    "glaeubigerId": "DE98ZZZ09999999999",
+    "kleinunternehmer": false,
+    "standardFilialeId": "SN"
+   },
+   "kunde": {
+    "id": "k3",
+    "nr": "10003",
+    "name": "Landeshauptstadt Schwerin",
+    "typ": "firma",
+    "ustId": "DE137111111",
+    "steuernr": "",
+    "email": "schulen@schwerin.example",
+    "gruppeId": "oeffentlich",
+    "leitwegId": "13004000-SCHULEN-42",
+    "iban": "",
+    "bic": "",
+    "kontoinhaber": "",
+    "mandat": "",
+    "mandatDatum": "",
+    "ansprechpartner": {
+     "id": "ap6",
+     "anredeId": "frau",
+     "vorname": "Anke",
+     "nachname": "Voß",
+     "funktionId": "verwaltung",
+     "abteilung": "Gebäudemanagement",
+     "telefon": "0385 545-1234",
+     "mobil": "",
+     "email": "a.voss@schwerin.example",
+     "geburtstag": "",
+     "haupt": true,
+     "objektIds": [
+      "o4"
+     ]
+    }
+   },
+   "objekt": {
+    "id": "o4",
+    "nr": "OB-0004",
+    "bezeichnung": "Grundschule am See – Glasflächen",
+    "filiale": "SN"
+   },
+   "auftrag": {
+    "id": "au4",
+    "nr": "AU-2026-004",
+    "titel": "Glasreinigung Grundschule – Sommerferien"
+   },
+   "kundenadresse": {
+    "name": "Landeshauptstadt Schwerin",
+    "zusatz": "Fachdienst Schulen",
+    "strasse": "Am Packhof 2–6",
+    "plz": "19053",
+    "ort": "Schwerin",
+    "land": "DE"
+   },
+   "rechnungsadresse": {
+    "name": "Landeshauptstadt Schwerin",
+    "zusatz": "Fachdienst Schulen – Rechnungseingang",
+    "strasse": "Postfach 11 10 42",
+    "plz": "19010",
+    "ort": "Schwerin",
+    "land": "DE"
+   },
+   "objektadresse": {
+    "name": "Grundschule am See",
+    "zusatz": "",
+    "strasse": "Uferweg 1",
+    "plz": "19061",
+    "ort": "Schwerin",
+    "land": "DE"
+   },
+   "lieferadresse": {
+    "name": "Grundschule am See",
+    "zusatz": "",
+    "strasse": "Uferweg 1",
+    "plz": "19061",
+    "ort": "Schwerin",
+    "land": "DE"
+   },
+   "steuerfall": {
+    "id": "normal",
+    "name": "Normal besteuert",
+    "kategorie": "S"
+   },
+   "zahlungsbedingung": {
+    "id": "30_2_10",
+    "name": "30 Tage netto, 10 Tage 2 %",
+    "tage": 30,
+    "skonto1Proz": 2,
+    "skonto1Tage": 10,
+    "skonto2Proz": 0,
+    "skonto2Tage": 0,
+    "zahlartId": "ueberweisung",
+    "text": "Zahlbar bis {SKONTO1_DATUM} mit {SKONTO1} % Skonto ({SKONTO1_BETRAG}), bis {FAELLIG} ohne Abzug."
+   },
+   "zahlart": {
+    "id": "ueberweisung",
+    "name": "Überweisung",
+    "untdid": "58"
+   },
+   "zahlung": {
+    "faellig": "2026-08-26",
+    "text": "Zahlbar bis 06.08.2026 mit 2,00 % Skonto (73,00 €), bis 26.08.2026 ohne Abzug.",
+    "skonto": [
+     {
+      "proz": 2,
+      "tage": 10,
+      "datum": "2026-08-06",
+      "betrag": 73
+     }
+    ]
+   },
+   "summen": {
+    "zeilen": [
+     {
+      "zaehlt": true,
+      "summe": 2616.6,
+      "einzel": 2.67
+     },
+     {
+      "zaehlt": true,
+      "summe": 450.8,
+      "einzel": 225.4
+     }
+    ],
+    "netto": 3067.4,
+    "steuern": [
+     {
+      "kat": "S",
+      "satz": 19,
+      "basis": 3067.4,
+      "betrag": 582.81
+     }
+    ],
+    "steuer": 582.81,
+    "brutto": 3650.21
+   },
+   "posNr": [
+    "1",
+    "2"
+   ],
+   "einheiten": [
+    {
+     "id": "std",
+     "name": "Std",
+     "unece": "HUR"
+    },
+    {
+     "id": "stk",
+     "name": "Stk",
+     "unece": "H87"
+    },
+    {
+     "id": "m2",
+     "name": "m²",
+     "unece": "MTK"
+    },
+    {
+     "id": "psch",
+     "name": "Psch",
+     "unece": "LS"
+    },
+    {
+     "id": "einsatz",
+     "name": "Einsatz",
+     "unece": "C62"
+    },
+    {
+     "id": "monat",
+     "name": "Monat",
+     "unece": "MON"
+    },
+    {
+     "id": "kart",
+     "name": "Karton",
+     "unece": "XCT"
+    },
+    {
+     "id": "l",
+     "name": "l",
+     "unece": "LTR"
+    }
+   ],
+   "mwst": [
+    {
+     "id": "19",
+     "name": "19 % Regelsatz",
+     "satz": 19
+    },
+    {
+     "id": "7",
+     "name": "7 % ermäßigt",
+     "satz": 7
+    },
+    {
+     "id": "0",
+     "name": "0 % / steuerfrei",
+     "satz": 0
+    }
+   ]
+  },
+  "erstellt": "2026-07-27T09:00:00.000Z",
+  "gebucht": "2026-07-27T09:05:00.000Z"
+ },
+ {
+  "id": "b1",
+  "art": "RE",
+  "nr": "REHH-2611-00043G",
+  "status": "gebucht",
+  "datum": "2026-11-02",
+  "auftragId": "au1",
+  "objektId": "o1",
+  "kundeId": "k1",
+  "titel": "Unterhaltsreinigung Bürohaus Speicherstadt – 10/2026",
+  "bestellnr": "PO-HI-2026-117",
+  "leistungVon": "2026-10-01",
+  "leistungBis": "2026-10-31",
+  "steuerfallId": "",
+  "zahlungsbedingungId": "",
+  "kopftext": "Für unsere Leistungen erlauben wir uns zu berechnen:",
+  "fusstext": "Vielen Dank für Ihren Auftrag.",
+  "positionen": [
+   {
+    "id": "bp3",
+    "typ": "titel",
+    "bezeichnung": "Unterhaltsreinigung"
+   },
+   {
+    "id": "bp4",
+    "typ": "artikel",
+    "artikelId": "a1",
+    "nr": "L1001",
+    "bezeichnung": "Unterhaltsreinigung Büroflächen",
+    "langtext": "3.–5. OG, je Einsatz 2,5 Std. (2,5 × 3× pro Woche)",
+    "menge": 32.5,
+    "einheitId": "std",
+    "preis": 30.88,
+    "rabatt": 0,
+    "mwstId": "19",
+    "artId": "leistung",
+    "flag": "normal",
+    "intervallId": "3xwoche"
+   },
+   {
+    "id": "bp5",
+    "typ": "artikel",
+    "artikelId": "a3",
+    "nr": "L1003",
+    "bezeichnung": "Glasreinigung innen und außen",
+    "langtext": "Fensterflächen gesamt 420 m², quartalsweise (420 × quartalsweise)",
+    "menge": 139.99,
+    "einheitId": "m2",
+    "preis": 2.76,
+    "rabatt": 0,
+    "mwstId": "19",
+    "artId": "leistung",
+    "flag": "normal",
+    "intervallId": "quartal"
+   },
+   {
+    "id": "bp6",
+    "typ": "zwischensumme",
+    "bezeichnung": "Summe Reinigung"
+   },
+   {
+    "id": "bp7",
+    "typ": "titel",
+    "bezeichnung": "Verbrauchsmaterial"
+   },
+   {
+    "id": "bp8",
+    "typ": "artikel",
+    "artikelId": "a10",
+    "nr": "M2002",
+    "bezeichnung": "Handtuchpapier Zickzack, 2-lagig",
+    "langtext": "",
+    "menge": 4,
+    "einheitId": "kart",
+    "preis": 37.91,
+    "rabatt": 0,
+    "mwstId": "19",
+    "artId": "material",
+    "flag": "normal",
+    "intervallId": "monatlich"
+   },
+   {
+    "id": "bp9",
+    "typ": "zwischensumme",
+    "bezeichnung": "Summe Material"
+   }
+  ],
+  "vorgaengerId": "",
+  "snapshot": {
+   "art": {
+    "id": "RE",
+    "name": "Rechnung",
+    "praefix": "RE",
+    "schema": "{P}{F}-{JJ}{MM}-{N:5}{PZA}",
+    "reset": "jahr",
+    "mitPreisen": true,
+    "nurMaterial": false,
+    "mitOptionen": false,
+    "untdid": "380",
+    "kopftext": "Für unsere Leistungen erlauben wir uns zu berechnen:",
+    "fusstext": "Vielen Dank für Ihren Auftrag."
+   },
+   "firma": {
+    "name": "Glanzwerk Gebäudeservice GmbH",
+    "zusatz": "Demo-Firma – Daten erfunden",
+    "strasse": "Hafenstraße 12",
+    "plz": "19055",
+    "ort": "Schwerin",
+    "land": "DE",
+    "telefon": "0385 123456-0",
+    "email": "rechnung@glanzwerk.example",
+    "web": "www.glanzwerk.example",
+    "ustId": "DE123456789",
+    "steuernr": "090/123/45678",
+    "registergericht": "Amtsgericht Schwerin",
+    "hrb": "HRB 12345",
+    "geschaeftsfuehrer": "Mara Glanz",
+    "bank": "Demo-Sparkasse Schwerin",
+    "iban": "DE02120300000000202051",
+    "bic": "BYLADEM1001",
+    "glaeubigerId": "DE98ZZZ09999999999",
+    "kleinunternehmer": false,
+    "standardFilialeId": "SN"
+   },
+   "kunde": {
+    "id": "k1",
+    "nr": "10001",
+    "name": "Hanse Immobilienverwaltung GmbH",
+    "typ": "firma",
+    "ustId": "DE811111111",
+    "steuernr": "",
+    "email": "info@hanse-immo.example",
+    "gruppeId": "hausverwaltung",
+    "leitwegId": "",
+    "iban": "DE89370400440532013000",
+    "bic": "COBADEFFXXX",
+    "kontoinhaber": "Hanse Immobilienverwaltung GmbH",
+    "mandat": "",
+    "mandatDatum": "",
+    "ansprechpartner": {
+     "id": "ap1",
+     "anredeId": "frau",
+     "vorname": "Katrin",
+     "nachname": "Brandt",
+     "funktionId": "objektleitung",
+     "abteilung": "Technik",
+     "telefon": "040 987654-21",
+     "mobil": "0171 1111111",
+     "email": "k.brandt@hanse-immo.example",
+     "geburtstag": "1979-04-12",
+     "haupt": true,
+     "objektIds": [
+      "o1"
+     ]
+    }
+   },
+   "objekt": {
+    "id": "o1",
+    "nr": "OB-0001",
+    "bezeichnung": "Bürohaus Speicherstadt, 3.–5. OG",
+    "filiale": "HH"
+   },
+   "auftrag": {
+    "id": "au1",
+    "nr": "AU-2026-001",
+    "titel": "Unterhaltsreinigung Bürohaus Speicherstadt"
+   },
+   "kundenadresse": {
+    "name": "Hanse Immobilienverwaltung GmbH",
+    "zusatz": "Objektbetreuung Nord",
+    "strasse": "Am Sandtorkai 40",
+    "plz": "20457",
+    "ort": "Hamburg",
+    "land": "DE"
+   },
+   "rechnungsadresse": {
+    "name": "Hanse Immobilienverwaltung GmbH",
+    "zusatz": "Objektbetreuung Nord",
+    "strasse": "Am Sandtorkai 40",
+    "plz": "20457",
+    "ort": "Hamburg",
+    "land": "DE"
+   },
+   "objektadresse": {
+    "name": "Bürohaus Speicherstadt",
+    "zusatz": "Eingang B",
+    "strasse": "Kehrwieder 4",
+    "plz": "20457",
+    "ort": "Hamburg",
+    "land": "DE"
+   },
+   "lieferadresse": {
+    "name": "Bürohaus Speicherstadt",
+    "zusatz": "Eingang B",
+    "strasse": "Kehrwieder 4",
+    "plz": "20457",
+    "ort": "Hamburg",
+    "land": "DE"
+   },
+   "steuerfall": {
+    "id": "normal",
+    "name": "Normal besteuert",
+    "kategorie": "S"
+   },
+   "zahlungsbedingung": {
+    "id": "30_2_10",
+    "name": "30 Tage netto, 10 Tage 2 %",
+    "tage": 30,
+    "skonto1Proz": 2,
+    "skonto1Tage": 10,
+    "skonto2Proz": 0,
+    "skonto2Tage": 0,
+    "zahlartId": "ueberweisung",
+    "text": "Zahlbar bis {SKONTO1_DATUM} mit {SKONTO1} % Skonto ({SKONTO1_BETRAG}), bis {FAELLIG} ohne Abzug."
+   },
+   "zahlart": {
+    "id": "ueberweisung",
+    "name": "Überweisung",
+    "untdid": "58"
+   },
+   "zahlung": {
+    "faellig": "2026-12-02",
+    "text": "Zahlbar bis 12.11.2026 mit 2,00 % Skonto (36,69 €), bis 02.12.2026 ohne Abzug.",
+    "skonto": [
+     {
+      "proz": 2,
+      "tage": 10,
+      "datum": "2026-11-12",
+      "betrag": 36.69
+     }
+    ]
+   },
+   "summen": {
+    "zeilen": [
+     {
+      "zaehlt": false
+     },
+     {
+      "zaehlt": true,
+      "summe": 1003.6,
+      "einzel": 30.88
+     },
+     {
+      "zaehlt": true,
+      "summe": 386.37,
+      "einzel": 2.76
+     },
+     {
+      "zaehlt": false,
+      "zwischensumme": 1389.97
+     },
+     {
+      "zaehlt": false
+     },
+     {
+      "zaehlt": true,
+      "summe": 151.64,
+      "einzel": 37.91
+     },
+     {
+      "zaehlt": false,
+      "zwischensumme": 151.64
+     }
+    ],
+    "netto": 1541.61,
+    "steuern": [
+     {
+      "kat": "S",
+      "satz": 19,
+      "basis": 1541.61,
+      "betrag": 292.91
+     }
+    ],
+    "steuer": 292.91,
+    "brutto": 1834.52
+   },
+   "posNr": [
+    "1",
+    "1.1",
+    "1.2",
+    "",
+    "2",
+    "2.1",
+    ""
+   ],
+   "einheiten": [
+    {
+     "id": "std",
+     "name": "Std",
+     "unece": "HUR"
+    },
+    {
+     "id": "stk",
+     "name": "Stk",
+     "unece": "H87"
+    },
+    {
+     "id": "m2",
+     "name": "m²",
+     "unece": "MTK"
+    },
+    {
+     "id": "psch",
+     "name": "Psch",
+     "unece": "LS"
+    },
+    {
+     "id": "einsatz",
+     "name": "Einsatz",
+     "unece": "C62"
+    },
+    {
+     "id": "monat",
+     "name": "Monat",
+     "unece": "MON"
+    },
+    {
+     "id": "kart",
+     "name": "Karton",
+     "unece": "XCT"
+    },
+    {
+     "id": "l",
+     "name": "l",
+     "unece": "LTR"
+    }
+   ],
+   "mwst": [
+    {
+     "id": "19",
+     "name": "19 % Regelsatz",
+     "satz": 19
+    },
+    {
+     "id": "7",
+     "name": "7 % ermäßigt",
+     "satz": 7
+    },
+    {
+     "id": "0",
+     "name": "0 % / steuerfrei",
+     "satz": 0
+    }
+   ]
+  },
+  "erstellt": "2026-11-02T09:00:00.000Z",
+  "gebucht": "2026-11-02T09:05:00.000Z"
+ },
+ {
+  "id": "b8",
+  "art": "LS",
+  "nr": "LS-SN26-00005",
+  "status": "gebucht",
+  "datum": "2026-11-13",
+  "auftragId": "au5",
+  "objektId": "o6",
+  "kundeId": "k5",
+  "titel": "Hallenreinigung als Subunternehmer",
+  "bestellnr": "NC-4471",
+  "leistungVon": "2026-11-09",
+  "leistungBis": "2026-11-13",
+  "steuerfallId": "",
+  "zahlungsbedingungId": "",
+  "kopftext": "Wir lieferten Ihnen:",
+  "fusstext": "Ware erhalten: ____________________ (Datum, Unterschrift)",
+  "positionen": [
+   {
+    "id": "bp10",
+    "typ": "artikel",
+    "artikelId": "a12",
+    "nr": "M2004",
+    "bezeichnung": "Müllbeutel 120 l, Rolle à 25",
+    "langtext": "",
+    "menge": 6,
+    "einheitId": "stk",
+    "preis": 5.9,
+    "rabatt": 0,
+    "mwstId": "19",
+    "artId": "material",
+    "flag": "normal",
+    "intervallId": ""
+   }
+  ],
+  "vorgaengerId": "",
+  "snapshot": {
+   "art": {
+    "id": "LS",
+    "name": "Lieferschein",
+    "praefix": "LS",
+    "schema": "{P}-{F}{JJ}-{N:5}",
+    "reset": "jahr",
+    "mitPreisen": false,
+    "nurMaterial": true,
+    "mitOptionen": false,
+    "untdid": "",
+    "kopftext": "Wir lieferten Ihnen:",
+    "fusstext": "Ware erhalten: ____________________ (Datum, Unterschrift)"
+   },
+   "firma": {
+    "name": "Glanzwerk Gebäudeservice GmbH",
+    "zusatz": "Demo-Firma – Daten erfunden",
+    "strasse": "Hafenstraße 12",
+    "plz": "19055",
+    "ort": "Schwerin",
+    "land": "DE",
+    "telefon": "0385 123456-0",
+    "email": "rechnung@glanzwerk.example",
+    "web": "www.glanzwerk.example",
+    "ustId": "DE123456789",
+    "steuernr": "090/123/45678",
+    "registergericht": "Amtsgericht Schwerin",
+    "hrb": "HRB 12345",
+    "geschaeftsfuehrer": "Mara Glanz",
+    "bank": "Demo-Sparkasse Schwerin",
+    "iban": "DE02120300000000202051",
+    "bic": "BYLADEM1001",
+    "glaeubigerId": "DE98ZZZ09999999999",
+    "kleinunternehmer": false,
+    "standardFilialeId": "SN"
+   },
+   "kunde": {
+    "id": "k5",
+    "nr": "10005",
+    "name": "Nordclean Service GmbH",
+    "typ": "firma",
+    "ustId": "DE299999999",
+    "steuernr": "",
+    "email": "einkauf@nordclean.example",
+    "gruppeId": "subunternehmer",
+    "leitwegId": "",
+    "iban": "",
+    "bic": "",
+    "kontoinhaber": "",
+    "mandat": "",
+    "mandatDatum": "",
+    "ansprechpartner": {
+     "id": "ap7",
+     "anredeId": "herr",
+     "vorname": "Malte",
+     "nachname": "Rieck",
+     "funktionId": "einkauf",
+     "abteilung": "",
+     "telefon": "03841 77771",
+     "mobil": "",
+     "email": "einkauf@nordclean.example",
+     "geburtstag": "",
+     "haupt": true,
+     "objektIds": []
+    }
+   },
+   "objekt": {
+    "id": "o6",
+    "nr": "OB-0006",
+    "bezeichnung": "Logistikhalle Wismar (Sub für Nordclean)",
+    "filiale": "SN"
+   },
+   "auftrag": {
+    "id": "au5",
+    "nr": "AU-2026-005",
+    "titel": "Hallenreinigung als Subunternehmer"
+   },
+   "kundenadresse": {
+    "name": "Nordclean Service GmbH",
+    "zusatz": "",
+    "strasse": "Industriestraße 17",
+    "plz": "23966",
+    "ort": "Wismar",
+    "land": "DE"
+   },
+   "rechnungsadresse": {
+    "name": "Nordclean Service GmbH",
+    "zusatz": "",
+    "strasse": "Industriestraße 17",
+    "plz": "23966",
+    "ort": "Wismar",
+    "land": "DE"
+   },
+   "objektadresse": {
+    "name": "Hallenkomplex Hafen Wismar",
+    "zusatz": "Halle 2",
+    "strasse": "Am Seehafen 5",
+    "plz": "23966",
+    "ort": "Wismar",
+    "land": "DE"
+   },
+   "lieferadresse": {
+    "name": "Hallenkomplex Hafen Wismar",
+    "zusatz": "Halle 2",
+    "strasse": "Am Seehafen 5",
+    "plz": "23966",
+    "ort": "Wismar",
+    "land": "DE"
+   },
+   "steuerfall": {
+    "id": "13b",
+    "name": "§ 13b UStG – Reverse Charge",
+    "kategorie": "AE",
+    "hinweis": "Steuerschuldnerschaft des Leistungsempfängers (§ 13b UStG)."
+   },
+   "zahlungsbedingung": {
+    "id": "30_3_7_2_14",
+    "name": "30 Tage, 7 T. 3 %, 14 T. 2 %",
+    "tage": 30,
+    "skonto1Proz": 3,
+    "skonto1Tage": 7,
+    "skonto2Proz": 2,
+    "skonto2Tage": 14,
+    "zahlartId": "ueberweisung",
+    "text": "Bis {SKONTO1_DATUM} {SKONTO1} % Skonto, bis {SKONTO2_DATUM} {SKONTO2} % Skonto, bis {FAELLIG} netto."
+   },
+   "zahlart": {
+    "id": "ueberweisung",
+    "name": "Überweisung",
+    "untdid": "58"
+   },
+   "zahlung": {
+    "faellig": "2026-12-13",
+    "text": "Bis 20.11.2026 3,00 % Skonto, bis 27.11.2026 2,00 % Skonto, bis 13.12.2026 netto.",
+    "skonto": [
+     {
+      "proz": 3,
+      "tage": 7,
+      "datum": "2026-11-20",
+      "betrag": 1.06
+     },
+     {
+      "proz": 2,
+      "tage": 14,
+      "datum": "2026-11-27",
+      "betrag": 0.71
+     }
+    ]
+   },
+   "summen": {
+    "zeilen": [
+     {
+      "zaehlt": true,
+      "summe": 35.4,
+      "einzel": 5.9
+     }
+    ],
+    "netto": 35.4,
+    "steuern": [
+     {
+      "kat": "AE",
+      "satz": 0,
+      "basis": 35.4,
+      "betrag": 0
+     }
+    ],
+    "steuer": 0,
+    "brutto": 35.4
+   },
+   "posNr": [
+    "1"
+   ],
+   "einheiten": [
+    {
+     "id": "std",
+     "name": "Std",
+     "unece": "HUR"
+    },
+    {
+     "id": "stk",
+     "name": "Stk",
+     "unece": "H87"
+    },
+    {
+     "id": "m2",
+     "name": "m²",
+     "unece": "MTK"
+    },
+    {
+     "id": "psch",
+     "name": "Psch",
+     "unece": "LS"
+    },
+    {
+     "id": "einsatz",
+     "name": "Einsatz",
+     "unece": "C62"
+    },
+    {
+     "id": "monat",
+     "name": "Monat",
+     "unece": "MON"
+    },
+    {
+     "id": "kart",
+     "name": "Karton",
+     "unece": "XCT"
+    },
+    {
+     "id": "l",
+     "name": "l",
+     "unece": "LTR"
+    }
+   ],
+   "mwst": [
+    {
+     "id": "19",
+     "name": "19 % Regelsatz",
+     "satz": 19
+    },
+    {
+     "id": "7",
+     "name": "7 % ermäßigt",
+     "satz": 7
+    },
+    {
+     "id": "0",
+     "name": "0 % / steuerfrei",
+     "satz": 0
+    }
+   ]
+  },
+  "erstellt": "2026-11-13T09:00:00.000Z",
+  "gebucht": "2026-11-13T09:05:00.000Z"
+ },
+ {
+  "id": "b5",
+  "art": "RE",
+  "nr": "RESN-2611-00044P",
+  "status": "gebucht",
+  "datum": "2026-11-16",
+  "auftragId": "au5",
+  "objektId": "o6",
+  "kundeId": "k5",
+  "titel": "Hallenreinigung als Subunternehmer",
+  "bestellnr": "NC-4471",
+  "leistungVon": "2026-11-09",
+  "leistungBis": "2026-11-13",
+  "steuerfallId": "",
+  "zahlungsbedingungId": "",
+  "kopftext": "Für unsere Leistungen erlauben wir uns zu berechnen:",
+  "fusstext": "Vielen Dank für Ihren Auftrag.",
+  "positionen": [
+   {
+    "id": "bp11",
+    "typ": "artikel",
+    "artikelId": "a6",
+    "nr": "L1006",
+    "bezeichnung": "Bauendreinigung / Sonderreinigung",
+    "langtext": "Hallenboden und Büroriegel nach Umbau",
+    "menge": 64,
+    "einheitId": "std",
+    "preis": 38,
+    "rabatt": 0,
+    "mwstId": "19",
+    "artId": "leistung",
+    "flag": "normal",
+    "intervallId": ""
+   },
+   {
+    "id": "bp12",
+    "typ": "artikel",
+    "artikelId": "a12",
+    "nr": "M2004",
+    "bezeichnung": "Müllbeutel 120 l, Rolle à 25",
+    "langtext": "",
+    "menge": 6,
+    "einheitId": "stk",
+    "preis": 5.9,
+    "rabatt": 0,
+    "mwstId": "19",
+    "artId": "material",
+    "flag": "normal",
+    "intervallId": ""
+   }
+  ],
+  "vorgaengerId": "",
+  "snapshot": {
+   "art": {
+    "id": "RE",
+    "name": "Rechnung",
+    "praefix": "RE",
+    "schema": "{P}{F}-{JJ}{MM}-{N:5}{PZA}",
+    "reset": "jahr",
+    "mitPreisen": true,
+    "nurMaterial": false,
+    "mitOptionen": false,
+    "untdid": "380",
+    "kopftext": "Für unsere Leistungen erlauben wir uns zu berechnen:",
+    "fusstext": "Vielen Dank für Ihren Auftrag."
+   },
+   "firma": {
+    "name": "Glanzwerk Gebäudeservice GmbH",
+    "zusatz": "Demo-Firma – Daten erfunden",
+    "strasse": "Hafenstraße 12",
+    "plz": "19055",
+    "ort": "Schwerin",
+    "land": "DE",
+    "telefon": "0385 123456-0",
+    "email": "rechnung@glanzwerk.example",
+    "web": "www.glanzwerk.example",
+    "ustId": "DE123456789",
+    "steuernr": "090/123/45678",
+    "registergericht": "Amtsgericht Schwerin",
+    "hrb": "HRB 12345",
+    "geschaeftsfuehrer": "Mara Glanz",
+    "bank": "Demo-Sparkasse Schwerin",
+    "iban": "DE02120300000000202051",
+    "bic": "BYLADEM1001",
+    "glaeubigerId": "DE98ZZZ09999999999",
+    "kleinunternehmer": false,
+    "standardFilialeId": "SN"
+   },
+   "kunde": {
+    "id": "k5",
+    "nr": "10005",
+    "name": "Nordclean Service GmbH",
+    "typ": "firma",
+    "ustId": "DE299999999",
+    "steuernr": "",
+    "email": "einkauf@nordclean.example",
+    "gruppeId": "subunternehmer",
+    "leitwegId": "",
+    "iban": "",
+    "bic": "",
+    "kontoinhaber": "",
+    "mandat": "",
+    "mandatDatum": "",
+    "ansprechpartner": {
+     "id": "ap7",
+     "anredeId": "herr",
+     "vorname": "Malte",
+     "nachname": "Rieck",
+     "funktionId": "einkauf",
+     "abteilung": "",
+     "telefon": "03841 77771",
+     "mobil": "",
+     "email": "einkauf@nordclean.example",
+     "geburtstag": "",
+     "haupt": true,
+     "objektIds": []
+    }
+   },
+   "objekt": {
+    "id": "o6",
+    "nr": "OB-0006",
+    "bezeichnung": "Logistikhalle Wismar (Sub für Nordclean)",
+    "filiale": "SN"
+   },
+   "auftrag": {
+    "id": "au5",
+    "nr": "AU-2026-005",
+    "titel": "Hallenreinigung als Subunternehmer"
+   },
+   "kundenadresse": {
+    "name": "Nordclean Service GmbH",
+    "zusatz": "",
+    "strasse": "Industriestraße 17",
+    "plz": "23966",
+    "ort": "Wismar",
+    "land": "DE"
+   },
+   "rechnungsadresse": {
+    "name": "Nordclean Service GmbH",
+    "zusatz": "",
+    "strasse": "Industriestraße 17",
+    "plz": "23966",
+    "ort": "Wismar",
+    "land": "DE"
+   },
+   "objektadresse": {
+    "name": "Hallenkomplex Hafen Wismar",
+    "zusatz": "Halle 2",
+    "strasse": "Am Seehafen 5",
+    "plz": "23966",
+    "ort": "Wismar",
+    "land": "DE"
+   },
+   "lieferadresse": {
+    "name": "Hallenkomplex Hafen Wismar",
+    "zusatz": "Halle 2",
+    "strasse": "Am Seehafen 5",
+    "plz": "23966",
+    "ort": "Wismar",
+    "land": "DE"
+   },
+   "steuerfall": {
+    "id": "13b",
+    "name": "§ 13b UStG – Reverse Charge",
+    "kategorie": "AE",
+    "hinweis": "Steuerschuldnerschaft des Leistungsempfängers (§ 13b UStG)."
+   },
+   "zahlungsbedingung": {
+    "id": "30_3_7_2_14",
+    "name": "30 Tage, 7 T. 3 %, 14 T. 2 %",
+    "tage": 30,
+    "skonto1Proz": 3,
+    "skonto1Tage": 7,
+    "skonto2Proz": 2,
+    "skonto2Tage": 14,
+    "zahlartId": "ueberweisung",
+    "text": "Bis {SKONTO1_DATUM} {SKONTO1} % Skonto, bis {SKONTO2_DATUM} {SKONTO2} % Skonto, bis {FAELLIG} netto."
+   },
+   "zahlart": {
+    "id": "ueberweisung",
+    "name": "Überweisung",
+    "untdid": "58"
+   },
+   "zahlung": {
+    "faellig": "2026-12-16",
+    "text": "Bis 23.11.2026 3,00 % Skonto, bis 30.11.2026 2,00 % Skonto, bis 16.12.2026 netto.",
+    "skonto": [
+     {
+      "proz": 3,
+      "tage": 7,
+      "datum": "2026-11-23",
+      "betrag": 74.02
+     },
+     {
+      "proz": 2,
+      "tage": 14,
+      "datum": "2026-11-30",
+      "betrag": 49.35
+     }
+    ]
+   },
+   "summen": {
+    "zeilen": [
+     {
+      "zaehlt": true,
+      "summe": 2432,
+      "einzel": 38
+     },
+     {
+      "zaehlt": true,
+      "summe": 35.4,
+      "einzel": 5.9
+     }
+    ],
+    "netto": 2467.4,
+    "steuern": [
+     {
+      "kat": "AE",
+      "satz": 0,
+      "basis": 2467.4,
+      "betrag": 0
+     }
+    ],
+    "steuer": 0,
+    "brutto": 2467.4
+   },
+   "posNr": [
+    "1",
+    "2"
+   ],
+   "einheiten": [
+    {
+     "id": "std",
+     "name": "Std",
+     "unece": "HUR"
+    },
+    {
+     "id": "stk",
+     "name": "Stk",
+     "unece": "H87"
+    },
+    {
+     "id": "m2",
+     "name": "m²",
+     "unece": "MTK"
+    },
+    {
+     "id": "psch",
+     "name": "Psch",
+     "unece": "LS"
+    },
+    {
+     "id": "einsatz",
+     "name": "Einsatz",
+     "unece": "C62"
+    },
+    {
+     "id": "monat",
+     "name": "Monat",
+     "unece": "MON"
+    },
+    {
+     "id": "kart",
+     "name": "Karton",
+     "unece": "XCT"
+    },
+    {
+     "id": "l",
+     "name": "l",
+     "unece": "LTR"
+    }
+   ],
+   "mwst": [
+    {
+     "id": "19",
+     "name": "19 % Regelsatz",
+     "satz": 19
+    },
+    {
+     "id": "7",
+     "name": "7 % ermäßigt",
+     "satz": 7
+    },
+    {
+     "id": "0",
+     "name": "0 % / steuerfrei",
+     "satz": 0
+    }
+   ]
+  },
+  "erstellt": "2026-11-16T09:00:00.000Z",
+  "gebucht": "2026-11-16T09:05:00.000Z"
+ },
+ {
+  "id": "b2",
+  "art": "RE",
+  "nr": "REHH-2612-00045M",
+  "status": "gebucht",
+  "datum": "2026-12-01",
+  "auftragId": "au1",
+  "objektId": "o1",
+  "kundeId": "k1",
+  "titel": "Unterhaltsreinigung Bürohaus Speicherstadt – 11/2026",
+  "bestellnr": "PO-HI-2026-117",
+  "leistungVon": "2026-11-01",
+  "leistungBis": "2026-11-30",
+  "steuerfallId": "",
+  "zahlungsbedingungId": "",
+  "kopftext": "Für unsere Leistungen erlauben wir uns zu berechnen:",
+  "fusstext": "Vielen Dank für Ihren Auftrag.",
+  "positionen": [
+   {
+    "id": "bp13",
+    "typ": "titel",
+    "bezeichnung": "Unterhaltsreinigung"
+   },
+   {
+    "id": "bp14",
+    "typ": "artikel",
+    "artikelId": "a1",
+    "nr": "L1001",
+    "bezeichnung": "Unterhaltsreinigung Büroflächen",
+    "langtext": "3.–5. OG, je Einsatz 2,5 Std. (2,5 × 3× pro Woche)",
+    "menge": 32.5,
+    "einheitId": "std",
+    "preis": 30.88,
+    "rabatt": 0,
+    "mwstId": "19",
+    "artId": "leistung",
+    "flag": "normal",
+    "intervallId": "3xwoche"
+   },
+   {
+    "id": "bp15",
+    "typ": "artikel",
+    "artikelId": "a3",
+    "nr": "L1003",
+    "bezeichnung": "Glasreinigung innen und außen",
+    "langtext": "Fensterflächen gesamt 420 m², quartalsweise (420 × quartalsweise)",
+    "menge": 139.99,
+    "einheitId": "m2",
+    "preis": 2.76,
+    "rabatt": 0,
+    "mwstId": "19",
+    "artId": "leistung",
+    "flag": "normal",
+    "intervallId": "quartal"
+   },
+   {
+    "id": "bp16",
+    "typ": "zwischensumme",
+    "bezeichnung": "Summe Reinigung"
+   },
+   {
+    "id": "bp17",
+    "typ": "titel",
+    "bezeichnung": "Verbrauchsmaterial"
+   },
+   {
+    "id": "bp18",
+    "typ": "artikel",
+    "artikelId": "a10",
+    "nr": "M2002",
+    "bezeichnung": "Handtuchpapier Zickzack, 2-lagig",
+    "langtext": "",
+    "menge": 4,
+    "einheitId": "kart",
+    "preis": 37.91,
+    "rabatt": 0,
+    "mwstId": "19",
+    "artId": "material",
+    "flag": "normal",
+    "intervallId": "monatlich"
+   },
+   {
+    "id": "bp19",
+    "typ": "zwischensumme",
+    "bezeichnung": "Summe Material"
+   }
+  ],
+  "vorgaengerId": "",
+  "snapshot": {
+   "art": {
+    "id": "RE",
+    "name": "Rechnung",
+    "praefix": "RE",
+    "schema": "{P}{F}-{JJ}{MM}-{N:5}{PZA}",
+    "reset": "jahr",
+    "mitPreisen": true,
+    "nurMaterial": false,
+    "mitOptionen": false,
+    "untdid": "380",
+    "kopftext": "Für unsere Leistungen erlauben wir uns zu berechnen:",
+    "fusstext": "Vielen Dank für Ihren Auftrag."
+   },
+   "firma": {
+    "name": "Glanzwerk Gebäudeservice GmbH",
+    "zusatz": "Demo-Firma – Daten erfunden",
+    "strasse": "Hafenstraße 12",
+    "plz": "19055",
+    "ort": "Schwerin",
+    "land": "DE",
+    "telefon": "0385 123456-0",
+    "email": "rechnung@glanzwerk.example",
+    "web": "www.glanzwerk.example",
+    "ustId": "DE123456789",
+    "steuernr": "090/123/45678",
+    "registergericht": "Amtsgericht Schwerin",
+    "hrb": "HRB 12345",
+    "geschaeftsfuehrer": "Mara Glanz",
+    "bank": "Demo-Sparkasse Schwerin",
+    "iban": "DE02120300000000202051",
+    "bic": "BYLADEM1001",
+    "glaeubigerId": "DE98ZZZ09999999999",
+    "kleinunternehmer": false,
+    "standardFilialeId": "SN"
+   },
+   "kunde": {
+    "id": "k1",
+    "nr": "10001",
+    "name": "Hanse Immobilienverwaltung GmbH",
+    "typ": "firma",
+    "ustId": "DE811111111",
+    "steuernr": "",
+    "email": "info@hanse-immo.example",
+    "gruppeId": "hausverwaltung",
+    "leitwegId": "",
+    "iban": "DE89370400440532013000",
+    "bic": "COBADEFFXXX",
+    "kontoinhaber": "Hanse Immobilienverwaltung GmbH",
+    "mandat": "",
+    "mandatDatum": "",
+    "ansprechpartner": {
+     "id": "ap1",
+     "anredeId": "frau",
+     "vorname": "Katrin",
+     "nachname": "Brandt",
+     "funktionId": "objektleitung",
+     "abteilung": "Technik",
+     "telefon": "040 987654-21",
+     "mobil": "0171 1111111",
+     "email": "k.brandt@hanse-immo.example",
+     "geburtstag": "1979-04-12",
+     "haupt": true,
+     "objektIds": [
+      "o1"
+     ]
+    }
+   },
+   "objekt": {
+    "id": "o1",
+    "nr": "OB-0001",
+    "bezeichnung": "Bürohaus Speicherstadt, 3.–5. OG",
+    "filiale": "HH"
+   },
+   "auftrag": {
+    "id": "au1",
+    "nr": "AU-2026-001",
+    "titel": "Unterhaltsreinigung Bürohaus Speicherstadt"
+   },
+   "kundenadresse": {
+    "name": "Hanse Immobilienverwaltung GmbH",
+    "zusatz": "Objektbetreuung Nord",
+    "strasse": "Am Sandtorkai 40",
+    "plz": "20457",
+    "ort": "Hamburg",
+    "land": "DE"
+   },
+   "rechnungsadresse": {
+    "name": "Hanse Immobilienverwaltung GmbH",
+    "zusatz": "Objektbetreuung Nord",
+    "strasse": "Am Sandtorkai 40",
+    "plz": "20457",
+    "ort": "Hamburg",
+    "land": "DE"
+   },
+   "objektadresse": {
+    "name": "Bürohaus Speicherstadt",
+    "zusatz": "Eingang B",
+    "strasse": "Kehrwieder 4",
+    "plz": "20457",
+    "ort": "Hamburg",
+    "land": "DE"
+   },
+   "lieferadresse": {
+    "name": "Bürohaus Speicherstadt",
+    "zusatz": "Eingang B",
+    "strasse": "Kehrwieder 4",
+    "plz": "20457",
+    "ort": "Hamburg",
+    "land": "DE"
+   },
+   "steuerfall": {
+    "id": "normal",
+    "name": "Normal besteuert",
+    "kategorie": "S"
+   },
+   "zahlungsbedingung": {
+    "id": "30_2_10",
+    "name": "30 Tage netto, 10 Tage 2 %",
+    "tage": 30,
+    "skonto1Proz": 2,
+    "skonto1Tage": 10,
+    "skonto2Proz": 0,
+    "skonto2Tage": 0,
+    "zahlartId": "ueberweisung",
+    "text": "Zahlbar bis {SKONTO1_DATUM} mit {SKONTO1} % Skonto ({SKONTO1_BETRAG}), bis {FAELLIG} ohne Abzug."
+   },
+   "zahlart": {
+    "id": "ueberweisung",
+    "name": "Überweisung",
+    "untdid": "58"
+   },
+   "zahlung": {
+    "faellig": "2026-12-31",
+    "text": "Zahlbar bis 11.12.2026 mit 2,00 % Skonto (36,69 €), bis 31.12.2026 ohne Abzug.",
+    "skonto": [
+     {
+      "proz": 2,
+      "tage": 10,
+      "datum": "2026-12-11",
+      "betrag": 36.69
+     }
+    ]
+   },
+   "summen": {
+    "zeilen": [
+     {
+      "zaehlt": false
+     },
+     {
+      "zaehlt": true,
+      "summe": 1003.6,
+      "einzel": 30.88
+     },
+     {
+      "zaehlt": true,
+      "summe": 386.37,
+      "einzel": 2.76
+     },
+     {
+      "zaehlt": false,
+      "zwischensumme": 1389.97
+     },
+     {
+      "zaehlt": false
+     },
+     {
+      "zaehlt": true,
+      "summe": 151.64,
+      "einzel": 37.91
+     },
+     {
+      "zaehlt": false,
+      "zwischensumme": 151.64
+     }
+    ],
+    "netto": 1541.61,
+    "steuern": [
+     {
+      "kat": "S",
+      "satz": 19,
+      "basis": 1541.61,
+      "betrag": 292.91
+     }
+    ],
+    "steuer": 292.91,
+    "brutto": 1834.52
+   },
+   "posNr": [
+    "1",
+    "1.1",
+    "1.2",
+    "",
+    "2",
+    "2.1",
+    ""
+   ],
+   "einheiten": [
+    {
+     "id": "std",
+     "name": "Std",
+     "unece": "HUR"
+    },
+    {
+     "id": "stk",
+     "name": "Stk",
+     "unece": "H87"
+    },
+    {
+     "id": "m2",
+     "name": "m²",
+     "unece": "MTK"
+    },
+    {
+     "id": "psch",
+     "name": "Psch",
+     "unece": "LS"
+    },
+    {
+     "id": "einsatz",
+     "name": "Einsatz",
+     "unece": "C62"
+    },
+    {
+     "id": "monat",
+     "name": "Monat",
+     "unece": "MON"
+    },
+    {
+     "id": "kart",
+     "name": "Karton",
+     "unece": "XCT"
+    },
+    {
+     "id": "l",
+     "name": "l",
+     "unece": "LTR"
+    }
+   ],
+   "mwst": [
+    {
+     "id": "19",
+     "name": "19 % Regelsatz",
+     "satz": 19
+    },
+    {
+     "id": "7",
+     "name": "7 % ermäßigt",
+     "satz": 7
+    },
+    {
+     "id": "0",
+     "name": "0 % / steuerfrei",
+     "satz": 0
+    }
+   ]
+  },
+  "erstellt": "2026-12-01T09:00:00.000Z",
+  "gebucht": "2026-12-01T09:05:00.000Z"
+ },
+ {
+  "id": "b3",
+  "art": "RE",
+  "nr": "REHH-2612-00046K",
+  "status": "gebucht",
+  "datum": "2026-12-01",
+  "auftragId": "au3",
+  "objektId": "o2",
+  "kundeId": "k1",
+  "titel": "Treppenhausreinigung Lindenhof – 11/2026",
+  "bestellnr": "",
+  "leistungVon": "2026-11-01",
+  "leistungBis": "2026-11-30",
+  "steuerfallId": "",
+  "zahlungsbedingungId": "",
+  "kopftext": "Für unsere Leistungen erlauben wir uns zu berechnen:",
+  "fusstext": "Vielen Dank für Ihren Auftrag.",
+  "positionen": [
+   {
+    "id": "bp20",
+    "typ": "artikel",
+    "artikelId": "a4",
+    "nr": "L1004",
+    "bezeichnung": "Treppenhausreinigung je Haus",
+    "langtext": "Haus 1, 2 und 3 (3 × wöchentlich)",
+    "menge": 12.99,
+    "einheitId": "einsatz",
+    "preis": 39.9,
+    "rabatt": 0,
+    "mwstId": "19",
+    "artId": "leistung",
+    "flag": "normal",
+    "intervallId": "woechentlich"
+   }
+  ],
+  "vorgaengerId": "",
+  "snapshot": {
+   "art": {
+    "id": "RE",
+    "name": "Rechnung",
+    "praefix": "RE",
+    "schema": "{P}{F}-{JJ}{MM}-{N:5}{PZA}",
+    "reset": "jahr",
+    "mitPreisen": true,
+    "nurMaterial": false,
+    "mitOptionen": false,
+    "untdid": "380",
+    "kopftext": "Für unsere Leistungen erlauben wir uns zu berechnen:",
+    "fusstext": "Vielen Dank für Ihren Auftrag."
+   },
+   "firma": {
+    "name": "Glanzwerk Gebäudeservice GmbH",
+    "zusatz": "Demo-Firma – Daten erfunden",
+    "strasse": "Hafenstraße 12",
+    "plz": "19055",
+    "ort": "Schwerin",
+    "land": "DE",
+    "telefon": "0385 123456-0",
+    "email": "rechnung@glanzwerk.example",
+    "web": "www.glanzwerk.example",
+    "ustId": "DE123456789",
+    "steuernr": "090/123/45678",
+    "registergericht": "Amtsgericht Schwerin",
+    "hrb": "HRB 12345",
+    "geschaeftsfuehrer": "Mara Glanz",
+    "bank": "Demo-Sparkasse Schwerin",
+    "iban": "DE02120300000000202051",
+    "bic": "BYLADEM1001",
+    "glaeubigerId": "DE98ZZZ09999999999",
+    "kleinunternehmer": false,
+    "standardFilialeId": "SN"
+   },
+   "kunde": {
+    "id": "k1",
+    "nr": "10001",
+    "name": "Hanse Immobilienverwaltung GmbH",
+    "typ": "firma",
+    "ustId": "DE811111111",
+    "steuernr": "",
+    "email": "info@hanse-immo.example",
+    "gruppeId": "hausverwaltung",
+    "leitwegId": "",
+    "iban": "DE89370400440532013000",
+    "bic": "COBADEFFXXX",
+    "kontoinhaber": "Hanse Immobilienverwaltung GmbH",
+    "mandat": "",
+    "mandatDatum": "",
+    "ansprechpartner": {
+     "id": "ap1",
+     "anredeId": "frau",
+     "vorname": "Katrin",
+     "nachname": "Brandt",
+     "funktionId": "objektleitung",
+     "abteilung": "Technik",
+     "telefon": "040 987654-21",
+     "mobil": "0171 1111111",
+     "email": "k.brandt@hanse-immo.example",
+     "geburtstag": "1979-04-12",
+     "haupt": true,
+     "objektIds": [
+      "o1"
+     ]
+    }
+   },
+   "objekt": {
+    "id": "o2",
+    "nr": "OB-0002",
+    "bezeichnung": "Wohnanlage Lindenhof, Haus 1–3",
+    "filiale": "HH"
+   },
+   "auftrag": {
+    "id": "au3",
+    "nr": "AU-2026-003",
+    "titel": "Treppenhausreinigung Lindenhof"
+   },
+   "kundenadresse": {
+    "name": "Hanse Immobilienverwaltung GmbH",
+    "zusatz": "Objektbetreuung Nord",
+    "strasse": "Am Sandtorkai 40",
+    "plz": "20457",
+    "ort": "Hamburg",
+    "land": "DE"
+   },
+   "rechnungsadresse": {
+    "name": "WEG Lindenhof",
+    "zusatz": "c/o Hanse Immobilienverwaltung GmbH",
+    "strasse": "Am Sandtorkai 40",
+    "plz": "20457",
+    "ort": "Hamburg",
+    "land": "DE"
+   },
+   "objektadresse": {
+    "name": "WEG Lindenhof",
+    "zusatz": "",
+    "strasse": "Lindenallee 10–14",
+    "plz": "22045",
+    "ort": "Hamburg",
+    "land": "DE"
+   },
+   "lieferadresse": {
+    "name": "WEG Lindenhof",
+    "zusatz": "",
+    "strasse": "Lindenallee 10–14",
+    "plz": "22045",
+    "ort": "Hamburg",
+    "land": "DE"
+   },
+   "steuerfall": {
+    "id": "normal",
+    "name": "Normal besteuert",
+    "kategorie": "S"
+   },
+   "zahlungsbedingung": {
+    "id": "14netto",
+    "name": "14 Tage netto",
+    "tage": 14,
+    "skonto1Proz": 0,
+    "skonto1Tage": 0,
+    "skonto2Proz": 0,
+    "skonto2Tage": 0,
+    "zahlartId": "ueberweisung",
+    "text": "Zahlbar bis {FAELLIG} ohne Abzug."
+   },
+   "zahlart": {
+    "id": "ueberweisung",
+    "name": "Überweisung",
+    "untdid": "58"
+   },
+   "zahlung": {
+    "faellig": "2026-12-15",
+    "text": "Zahlbar bis 15.12.2026 ohne Abzug.",
+    "skonto": []
+   },
+   "summen": {
+    "zeilen": [
+     {
+      "zaehlt": true,
+      "summe": 518.3,
+      "einzel": 39.9
+     }
+    ],
+    "netto": 518.3,
+    "steuern": [
+     {
+      "kat": "S",
+      "satz": 19,
+      "basis": 518.3,
+      "betrag": 98.48
+     }
+    ],
+    "steuer": 98.48,
+    "brutto": 616.78
+   },
+   "posNr": [
+    "1"
+   ],
+   "einheiten": [
+    {
+     "id": "std",
+     "name": "Std",
+     "unece": "HUR"
+    },
+    {
+     "id": "stk",
+     "name": "Stk",
+     "unece": "H87"
+    },
+    {
+     "id": "m2",
+     "name": "m²",
+     "unece": "MTK"
+    },
+    {
+     "id": "psch",
+     "name": "Psch",
+     "unece": "LS"
+    },
+    {
+     "id": "einsatz",
+     "name": "Einsatz",
+     "unece": "C62"
+    },
+    {
+     "id": "monat",
+     "name": "Monat",
+     "unece": "MON"
+    },
+    {
+     "id": "kart",
+     "name": "Karton",
+     "unece": "XCT"
+    },
+    {
+     "id": "l",
+     "name": "l",
+     "unece": "LTR"
+    }
+   ],
+   "mwst": [
+    {
+     "id": "19",
+     "name": "19 % Regelsatz",
+     "satz": 19
+    },
+    {
+     "id": "7",
+     "name": "7 % ermäßigt",
+     "satz": 7
+    },
+    {
+     "id": "0",
+     "name": "0 % / steuerfrei",
+     "satz": 0
+    }
+   ]
+  },
+  "erstellt": "2026-12-01T09:00:00.000Z",
+  "gebucht": "2026-12-01T09:05:00.000Z"
+ },
+ {
+  "id": "b6",
+  "art": "AN",
+  "nr": "AN-26-0008",
+  "status": "gebucht",
+  "datum": "2026-12-10",
+  "auftragId": "au2",
+  "objektId": "o3",
+  "kundeId": "k2",
+  "titel": "Grundreinigung Praxis inkl. Material",
+  "bestellnr": "",
+  "leistungVon": "2027-01-02",
+  "leistungBis": "2027-01-03",
+  "steuerfallId": "",
+  "zahlungsbedingungId": "",
+  "kopftext": "Vielen Dank für Ihre Anfrage. Gern bieten wir Ihnen an:",
+  "fusstext": "Dieses Angebot ist 30 Tage gültig.",
+  "positionen": [
+   {
+    "id": "bp21",
+    "typ": "text",
+    "bezeichnung": "Durchführung am 02./03.01.2027 außerhalb der Sprechzeiten."
+   },
+   {
+    "id": "bp22",
+    "typ": "artikel",
+    "artikelId": "a2",
+    "nr": "L1002",
+    "bezeichnung": "Grundreinigung Hartboden inkl. Neubeschichtung",
+    "langtext": "Behandlungsräume 1–4, Flur, Wartezimmer",
+    "menge": 165,
+    "einheitId": "m2",
+    "preis": 4.8,
+    "rabatt": 5,
+    "mwstId": "19",
+    "artId": "leistung",
+    "flag": "normal",
+    "intervallId": ""
+   },
+   {
+    "id": "bp23",
+    "typ": "artikel",
+    "artikelId": "a5",
+    "nr": "L1005",
+    "bezeichnung": "Teppichreinigung Sprühextraktion",
+    "langtext": "Büro Praxisleitung",
+    "menge": 18,
+    "einheitId": "m2",
+    "preis": 3.6,
+    "rabatt": 0,
+    "mwstId": "19",
+    "artId": "leistung",
+    "flag": "normal",
+    "intervallId": ""
+   },
+   {
+    "id": "bp24",
+    "typ": "artikel",
+    "artikelId": "a6",
+    "nr": "L1006",
+    "bezeichnung": "Bauendreinigung / Sonderreinigung",
+    "langtext": "Optional: Lampen und Lüftungsgitter, nach Aufwand",
+    "menge": 4,
+    "einheitId": "std",
+    "preis": 38,
+    "rabatt": 0,
+    "mwstId": "19",
+    "artId": "leistung",
+    "flag": "bedarf",
+    "intervallId": ""
+   },
+   {
+    "id": "bp25",
+    "typ": "artikel",
+    "artikelId": "a11",
+    "nr": "M2003",
+    "bezeichnung": "Flächendesinfektion VAH-gelistet, 1 l",
+    "langtext": "",
+    "menge": 12,
+    "einheitId": "stk",
+    "preis": 11.5,
+    "rabatt": 0,
+    "mwstId": "19",
+    "artId": "material",
+    "flag": "normal",
+    "intervallId": ""
+   },
+   {
+    "id": "bp26",
+    "typ": "artikel",
+    "artikelId": "a9",
+    "nr": "M2001",
+    "bezeichnung": "Allzweckreiniger 10-l-Kanister",
+    "langtext": "",
+    "menge": 2,
+    "einheitId": "stk",
+    "preis": 29.9,
+    "rabatt": 0,
+    "mwstId": "19",
+    "artId": "material",
+    "flag": "alternativ",
+    "intervallId": ""
+   }
+  ],
+  "vorgaengerId": "",
+  "snapshot": {
+   "art": {
+    "id": "AN",
+    "name": "Angebot",
+    "praefix": "AN",
+    "schema": "{P}-{JJ}-{N:4}",
+    "reset": "jahr",
+    "mitPreisen": true,
+    "nurMaterial": false,
+    "mitOptionen": true,
+    "untdid": "",
+    "kopftext": "Vielen Dank für Ihre Anfrage. Gern bieten wir Ihnen an:",
+    "fusstext": "Dieses Angebot ist 30 Tage gültig."
+   },
+   "firma": {
+    "name": "Glanzwerk Gebäudeservice GmbH",
+    "zusatz": "Demo-Firma – Daten erfunden",
+    "strasse": "Hafenstraße 12",
+    "plz": "19055",
+    "ort": "Schwerin",
+    "land": "DE",
+    "telefon": "0385 123456-0",
+    "email": "rechnung@glanzwerk.example",
+    "web": "www.glanzwerk.example",
+    "ustId": "DE123456789",
+    "steuernr": "090/123/45678",
+    "registergericht": "Amtsgericht Schwerin",
+    "hrb": "HRB 12345",
+    "geschaeftsfuehrer": "Mara Glanz",
+    "bank": "Demo-Sparkasse Schwerin",
+    "iban": "DE02120300000000202051",
+    "bic": "BYLADEM1001",
+    "glaeubigerId": "DE98ZZZ09999999999",
+    "kleinunternehmer": false,
+    "standardFilialeId": "SN"
+   },
+   "kunde": {
+    "id": "k2",
+    "nr": "10002",
+    "name": "Zahnarztpraxis Dr. Lehmann",
+    "typ": "firma",
+    "ustId": "",
+    "steuernr": "090/222/33333",
+    "email": "praxis@dr-lehmann.example",
+    "gruppeId": "gewerbe",
+    "leitwegId": "",
+    "iban": "DE44500105175407324931",
+    "bic": "INGDDEFFXXX",
+    "kontoinhaber": "Dr. Henrik Lehmann",
+    "mandat": "GW-M-10002-01",
+    "mandatDatum": "2025-03-01",
+    "ansprechpartner": {
+     "id": "ap4",
+     "anredeId": "herr",
+     "vorname": "Henrik",
+     "nachname": "Lehmann",
+     "funktionId": "gf",
+     "abteilung": "",
+     "telefon": "0385 555010",
+     "mobil": "",
+     "email": "praxis@dr-lehmann.example",
+     "geburtstag": "",
+     "haupt": true,
+     "objektIds": [
+      "o3"
+     ]
+    }
+   },
+   "objekt": {
+    "id": "o3",
+    "nr": "OB-0003",
+    "bezeichnung": "Zahnarztpraxis Dr. Lehmann",
+    "filiale": "SN"
+   },
+   "auftrag": {
+    "id": "au2",
+    "nr": "AU-2026-002",
+    "titel": "Grundreinigung Praxis inkl. Material"
+   },
+   "kundenadresse": {
+    "name": "Zahnarztpraxis Dr. Lehmann",
+    "zusatz": "",
+    "strasse": "Mecklenburgstraße 8",
+    "plz": "19053",
+    "ort": "Schwerin",
+    "land": "DE"
+   },
+   "rechnungsadresse": {
+    "name": "Zahnarztpraxis Dr. Lehmann",
+    "zusatz": "",
+    "strasse": "Mecklenburgstraße 8",
+    "plz": "19053",
+    "ort": "Schwerin",
+    "land": "DE"
+   },
+   "objektadresse": {
+    "name": "Zahnarztpraxis Dr. Lehmann",
+    "zusatz": "1. OG",
+    "strasse": "Mecklenburgstraße 8",
+    "plz": "19053",
+    "ort": "Schwerin",
+    "land": "DE"
+   },
+   "lieferadresse": {
+    "name": "Praxis Dr. Lehmann – Lager",
+    "zusatz": "Hintereingang",
+    "strasse": "Mecklenburgstraße 8a",
+    "plz": "19053",
+    "ort": "Schwerin",
+    "land": "DE"
+   },
+   "steuerfall": {
+    "id": "normal",
+    "name": "Normal besteuert",
+    "kategorie": "S"
+   },
+   "zahlungsbedingung": {
+    "id": "lastschrift7",
+    "name": "SEPA-Lastschrift in 7 Tagen",
+    "tage": 7,
+    "skonto1Proz": 0,
+    "skonto1Tage": 0,
+    "skonto2Proz": 0,
+    "skonto2Tage": 0,
+    "zahlartId": "lastschrift",
+    "text": "Der Betrag von {BETRAG} wird am {FAELLIG} von Ihrem Konto {IBAN} abgebucht (Mandat {MANDAT})."
+   },
+   "zahlart": {
+    "id": "lastschrift",
+    "name": "SEPA-Lastschrift",
+    "untdid": "59"
+   },
+   "zahlung": {
+    "faellig": "2026-12-17",
+    "text": "Der Betrag von 1.136,69 € wird am 17.12.2026 von Ihrem Konto DE44500105175407324931 abgebucht (Mandat GW-M-10002-01).",
+    "skonto": []
+   },
+   "summen": {
+    "zeilen": [
+     {
+      "zaehlt": false
+     },
+     {
+      "zaehlt": true,
+      "summe": 752.4,
+      "einzel": 4.56
+     },
+     {
+      "zaehlt": true,
+      "summe": 64.8,
+      "einzel": 3.6
+     },
+     {
+      "zaehlt": false,
+      "summe": 152,
+      "einzel": 38
+     },
+     {
+      "zaehlt": true,
+      "summe": 138,
+      "einzel": 11.5
+     },
+     {
+      "zaehlt": false,
+      "summe": 59.8,
+      "einzel": 29.9
+     }
+    ],
+    "netto": 955.2,
+    "steuern": [
+     {
+      "kat": "S",
+      "satz": 19,
+      "basis": 955.2,
+      "betrag": 181.49
+     }
+    ],
+    "steuer": 181.49,
+    "brutto": 1136.69
+   },
+   "posNr": [
+    "",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "einheiten": [
+    {
+     "id": "std",
+     "name": "Std",
+     "unece": "HUR"
+    },
+    {
+     "id": "stk",
+     "name": "Stk",
+     "unece": "H87"
+    },
+    {
+     "id": "m2",
+     "name": "m²",
+     "unece": "MTK"
+    },
+    {
+     "id": "psch",
+     "name": "Psch",
+     "unece": "LS"
+    },
+    {
+     "id": "einsatz",
+     "name": "Einsatz",
+     "unece": "C62"
+    },
+    {
+     "id": "monat",
+     "name": "Monat",
+     "unece": "MON"
+    },
+    {
+     "id": "kart",
+     "name": "Karton",
+     "unece": "XCT"
+    },
+    {
+     "id": "l",
+     "name": "l",
+     "unece": "LTR"
+    }
+   ],
+   "mwst": [
+    {
+     "id": "19",
+     "name": "19 % Regelsatz",
+     "satz": 19
+    },
+    {
+     "id": "7",
+     "name": "7 % ermäßigt",
+     "satz": 7
+    },
+    {
+     "id": "0",
+     "name": "0 % / steuerfrei",
+     "satz": 0
+    }
+   ]
+  },
+  "erstellt": "2026-12-10T09:00:00.000Z",
+  "gebucht": "2026-12-10T09:05:00.000Z"
+ },
+ {
+  "id": "b7",
+  "art": "AB",
+  "nr": "",
+  "status": "entwurf",
+  "datum": "2026-12-19",
+  "auftragId": "au2",
+  "objektId": "o3",
+  "kundeId": "k2",
+  "titel": "Grundreinigung Praxis inkl. Material",
+  "bestellnr": "",
+  "leistungVon": "2027-01-02",
+  "leistungBis": "2027-01-03",
+  "steuerfallId": "",
+  "zahlungsbedingungId": "",
+  "kopftext": "Vielen Dank für Ihren Auftrag, den wir wie folgt bestätigen:",
+  "fusstext": "",
+  "positionen": [
+   {
+    "id": "bp27",
+    "typ": "text",
+    "bezeichnung": "Durchführung am 02./03.01.2027 außerhalb der Sprechzeiten."
+   },
+   {
+    "id": "bp28",
+    "typ": "artikel",
+    "artikelId": "a2",
+    "nr": "L1002",
+    "bezeichnung": "Grundreinigung Hartboden inkl. Neubeschichtung",
+    "langtext": "Behandlungsräume 1–4, Flur, Wartezimmer",
+    "menge": 165,
+    "einheitId": "m2",
+    "preis": 4.8,
+    "rabatt": 5,
+    "mwstId": "19",
+    "artId": "leistung",
+    "flag": "normal",
+    "intervallId": ""
+   },
+   {
+    "id": "bp29",
+    "typ": "artikel",
+    "artikelId": "a5",
+    "nr": "L1005",
+    "bezeichnung": "Teppichreinigung Sprühextraktion",
+    "langtext": "Büro Praxisleitung",
+    "menge": 18,
+    "einheitId": "m2",
+    "preis": 3.6,
+    "rabatt": 0,
+    "mwstId": "19",
+    "artId": "leistung",
+    "flag": "normal",
+    "intervallId": ""
+   },
+   {
+    "id": "bp30",
+    "typ": "artikel",
+    "artikelId": "a11",
+    "nr": "M2003",
+    "bezeichnung": "Flächendesinfektion VAH-gelistet, 1 l",
+    "langtext": "",
+    "menge": 12,
+    "einheitId": "stk",
+    "preis": 11.5,
+    "rabatt": 0,
+    "mwstId": "19",
+    "artId": "material",
+    "flag": "normal",
+    "intervallId": ""
+   }
+  ],
+  "vorgaengerId": "b6",
+  "snapshot": null,
+  "erstellt": "2026-12-19T10:00:00.000Z",
+  "gebucht": "2026-12-10T09:05:00.000Z"
+ }
+]

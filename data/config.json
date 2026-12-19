@@ -1,0 +1,506 @@
+{
+  "version": 1,
+  "firma": {
+    "name": "Glanzwerk Gebäudeservice GmbH",
+    "zusatz": "Demo-Firma – Daten erfunden",
+    "strasse": "Hafenstraße 12",
+    "plz": "19055",
+    "ort": "Schwerin",
+    "land": "DE",
+    "telefon": "0385 123456-0",
+    "email": "rechnung@glanzwerk.example",
+    "web": "www.glanzwerk.example",
+    "ustId": "DE123456789",
+    "steuernr": "090/123/45678",
+    "registergericht": "Amtsgericht Schwerin",
+    "hrb": "HRB 12345",
+    "geschaeftsfuehrer": "Mara Glanz",
+    "bank": "Demo-Sparkasse Schwerin",
+    "iban": "DE02120300000000202051",
+    "bic": "BYLADEM1001",
+    "glaeubigerId": "DE98ZZZ09999999999",
+    "kleinunternehmer": false,
+    "standardFilialeId": "SN"
+  },
+  "filialen": [
+    {
+      "id": "SN",
+      "name": "Schwerin (Zentrale)",
+      "kuerzel": "SN"
+    },
+    {
+      "id": "HH",
+      "name": "Hamburg",
+      "kuerzel": "HH"
+    }
+  ],
+  "anreden": [
+    {
+      "id": "herr",
+      "name": "Herr"
+    },
+    {
+      "id": "frau",
+      "name": "Frau"
+    },
+    {
+      "id": "divers",
+      "name": "Divers"
+    },
+    {
+      "id": "firma",
+      "name": "Firma"
+    },
+    {
+      "id": "familie",
+      "name": "Familie"
+    }
+  ],
+  "kundengruppen": [
+    {
+      "id": "gewerbe",
+      "name": "Gewerbe"
+    },
+    {
+      "id": "hausverwaltung",
+      "name": "Hausverwaltung"
+    },
+    {
+      "id": "oeffentlich",
+      "name": "Öffentlicher Auftraggeber"
+    },
+    {
+      "id": "privat",
+      "name": "Privatkunde"
+    },
+    {
+      "id": "subunternehmer",
+      "name": "Reinigungsfirma (Sub, §13b)"
+    }
+  ],
+  "preislisten": [
+    {
+      "id": "standard",
+      "name": "Standard",
+      "faktor": 1
+    },
+    {
+      "id": "rahmen",
+      "name": "Rahmenvertrag −5 %",
+      "faktor": 0.95
+    },
+    {
+      "id": "oeffentlich",
+      "name": "Öffentlich (Ausschreibung)",
+      "faktor": 0.92
+    }
+  ],
+  "funktionen": [
+    {
+      "id": "gf",
+      "name": "Geschäftsführung"
+    },
+    {
+      "id": "einkauf",
+      "name": "Einkauf"
+    },
+    {
+      "id": "buchhaltung",
+      "name": "Buchhaltung"
+    },
+    {
+      "id": "hausmeister",
+      "name": "Hausmeister"
+    },
+    {
+      "id": "objektleitung",
+      "name": "Objektleitung"
+    },
+    {
+      "id": "verwaltung",
+      "name": "Verwaltung"
+    }
+  ],
+  "zahlarten": [
+    {
+      "id": "ueberweisung",
+      "name": "Überweisung",
+      "untdid": "58"
+    },
+    {
+      "id": "lastschrift",
+      "name": "SEPA-Lastschrift",
+      "untdid": "59"
+    },
+    {
+      "id": "bar",
+      "name": "Bar",
+      "untdid": "10"
+    }
+  ],
+  "zahlungsbedingungen": [
+    {
+      "id": "14netto",
+      "name": "14 Tage netto",
+      "tage": 14,
+      "skonto1Proz": 0,
+      "skonto1Tage": 0,
+      "skonto2Proz": 0,
+      "skonto2Tage": 0,
+      "zahlartId": "ueberweisung",
+      "text": "Zahlbar bis {FAELLIG} ohne Abzug."
+    },
+    {
+      "id": "30_2_10",
+      "name": "30 Tage netto, 10 Tage 2 %",
+      "tage": 30,
+      "skonto1Proz": 2,
+      "skonto1Tage": 10,
+      "skonto2Proz": 0,
+      "skonto2Tage": 0,
+      "zahlartId": "ueberweisung",
+      "text": "Zahlbar bis {SKONTO1_DATUM} mit {SKONTO1} % Skonto ({SKONTO1_BETRAG}), bis {FAELLIG} ohne Abzug."
+    },
+    {
+      "id": "30_3_7_2_14",
+      "name": "30 Tage, 7 T. 3 %, 14 T. 2 %",
+      "tage": 30,
+      "skonto1Proz": 3,
+      "skonto1Tage": 7,
+      "skonto2Proz": 2,
+      "skonto2Tage": 14,
+      "zahlartId": "ueberweisung",
+      "text": "Bis {SKONTO1_DATUM} {SKONTO1} % Skonto, bis {SKONTO2_DATUM} {SKONTO2} % Skonto, bis {FAELLIG} netto."
+    },
+    {
+      "id": "lastschrift7",
+      "name": "SEPA-Lastschrift in 7 Tagen",
+      "tage": 7,
+      "skonto1Proz": 0,
+      "skonto1Tage": 0,
+      "skonto2Proz": 0,
+      "skonto2Tage": 0,
+      "zahlartId": "lastschrift",
+      "text": "Der Betrag von {BETRAG} wird am {FAELLIG} von Ihrem Konto {IBAN} abgebucht (Mandat {MANDAT})."
+    },
+    {
+      "id": "sofort_bar",
+      "name": "Sofort bar",
+      "tage": 0,
+      "skonto1Proz": 0,
+      "skonto1Tage": 0,
+      "skonto2Proz": 0,
+      "skonto2Tage": 0,
+      "zahlartId": "bar",
+      "text": "Betrag dankend in bar erhalten."
+    }
+  ],
+  "mwst": [
+    {
+      "id": "19",
+      "name": "19 % Regelsatz",
+      "satz": 19
+    },
+    {
+      "id": "7",
+      "name": "7 % ermäßigt",
+      "satz": 7
+    },
+    {
+      "id": "0",
+      "name": "0 % / steuerfrei",
+      "satz": 0
+    }
+  ],
+  "steuerfaelle": [
+    {
+      "id": "normal",
+      "name": "Normal besteuert",
+      "kategorie": "S"
+    },
+    {
+      "id": "13b",
+      "name": "§ 13b UStG – Reverse Charge",
+      "kategorie": "AE",
+      "hinweis": "Steuerschuldnerschaft des Leistungsempfängers (§ 13b UStG)."
+    },
+    {
+      "id": "ku19",
+      "name": "Kleinunternehmer § 19 UStG",
+      "kategorie": "E",
+      "hinweis": "Gemäß § 19 UStG wird keine Umsatzsteuer berechnet."
+    }
+  ],
+  "einheiten": [
+    {
+      "id": "std",
+      "name": "Std",
+      "unece": "HUR"
+    },
+    {
+      "id": "stk",
+      "name": "Stk",
+      "unece": "H87"
+    },
+    {
+      "id": "m2",
+      "name": "m²",
+      "unece": "MTK"
+    },
+    {
+      "id": "psch",
+      "name": "Psch",
+      "unece": "LS"
+    },
+    {
+      "id": "einsatz",
+      "name": "Einsatz",
+      "unece": "C62"
+    },
+    {
+      "id": "monat",
+      "name": "Monat",
+      "unece": "MON"
+    },
+    {
+      "id": "kart",
+      "name": "Karton",
+      "unece": "XCT"
+    },
+    {
+      "id": "l",
+      "name": "l",
+      "unece": "LTR"
+    }
+  ],
+  "artikelarten": [
+    {
+      "id": "leistung",
+      "name": "Leistung"
+    },
+    {
+      "id": "material",
+      "name": "Material"
+    },
+    {
+      "id": "geraet",
+      "name": "Gerätemiete"
+    },
+    {
+      "id": "fremd",
+      "name": "Fremdleistung"
+    }
+  ],
+  "artikelgruppen": [
+    {
+      "id": "unterhalt",
+      "name": "Unterhaltsreinigung",
+      "artId": "leistung"
+    },
+    {
+      "id": "grund",
+      "name": "Grund- & Sonderreinigung",
+      "artId": "leistung"
+    },
+    {
+      "id": "glas",
+      "name": "Glas & Fassade",
+      "artId": "leistung"
+    },
+    {
+      "id": "winter",
+      "name": "Winterdienst",
+      "artId": "leistung"
+    },
+    {
+      "id": "reinigungsmittel",
+      "name": "Reinigungsmittel",
+      "artId": "material"
+    },
+    {
+      "id": "hygiene",
+      "name": "Hygiene & Verbrauch",
+      "artId": "material"
+    }
+  ],
+  "objektarten": [
+    {
+      "id": "buero",
+      "name": "Büro"
+    },
+    {
+      "id": "praxis",
+      "name": "Praxis"
+    },
+    {
+      "id": "schule",
+      "name": "Schule"
+    },
+    {
+      "id": "kita",
+      "name": "Kita"
+    },
+    {
+      "id": "wohnanlage",
+      "name": "Wohnanlage / Treppenhaus"
+    },
+    {
+      "id": "industrie",
+      "name": "Industrie / Halle"
+    },
+    {
+      "id": "handel",
+      "name": "Einzelhandel"
+    },
+    {
+      "id": "hotel",
+      "name": "Hotel / Gastro"
+    },
+    {
+      "id": "glas",
+      "name": "Glas / Fassade"
+    },
+    {
+      "id": "privat",
+      "name": "Privathaushalt"
+    }
+  ],
+  "intervalle": [
+    {
+      "id": "einmalig",
+      "name": "einmalig",
+      "proMonat": 1
+    },
+    {
+      "id": "arbeitstaeglich",
+      "name": "arbeitstäglich (Mo–Fr)",
+      "proMonat": 21.67
+    },
+    {
+      "id": "3xwoche",
+      "name": "3× pro Woche",
+      "proMonat": 13
+    },
+    {
+      "id": "2xwoche",
+      "name": "2× pro Woche",
+      "proMonat": 8.67
+    },
+    {
+      "id": "woechentlich",
+      "name": "wöchentlich",
+      "proMonat": 4.33
+    },
+    {
+      "id": "14taegig",
+      "name": "14-täglich",
+      "proMonat": 2.17
+    },
+    {
+      "id": "monatlich",
+      "name": "monatlich",
+      "proMonat": 1
+    },
+    {
+      "id": "quartal",
+      "name": "quartalsweise",
+      "proMonat": 0.3333
+    }
+  ],
+  "auftragsstatus": [
+    {
+      "id": "anfrage",
+      "name": "Anfrage"
+    },
+    {
+      "id": "angebot",
+      "name": "Angebot raus"
+    },
+    {
+      "id": "aktiv",
+      "name": "Beauftragt / aktiv"
+    },
+    {
+      "id": "erledigt",
+      "name": "Erledigt"
+    },
+    {
+      "id": "storniert",
+      "name": "Storniert"
+    }
+  ],
+  "belegarten": [
+    {
+      "id": "AN",
+      "name": "Angebot",
+      "praefix": "AN",
+      "schema": "{P}-{JJ}-{N:4}",
+      "reset": "jahr",
+      "mitPreisen": true,
+      "nurMaterial": false,
+      "mitOptionen": true,
+      "untdid": "",
+      "kopftext": "Vielen Dank für Ihre Anfrage. Gern bieten wir Ihnen an:",
+      "fusstext": "Dieses Angebot ist 30 Tage gültig."
+    },
+    {
+      "id": "AB",
+      "name": "Auftragsbestätigung",
+      "praefix": "AB",
+      "schema": "{P}-{JJ}-{N:4}",
+      "reset": "jahr",
+      "mitPreisen": true,
+      "nurMaterial": false,
+      "mitOptionen": false,
+      "untdid": "",
+      "kopftext": "Vielen Dank für Ihren Auftrag, den wir wie folgt bestätigen:",
+      "fusstext": ""
+    },
+    {
+      "id": "LS",
+      "name": "Lieferschein",
+      "praefix": "LS",
+      "schema": "{P}-{F}{JJ}-{N:5}",
+      "reset": "jahr",
+      "mitPreisen": false,
+      "nurMaterial": true,
+      "mitOptionen": false,
+      "untdid": "",
+      "kopftext": "Wir lieferten Ihnen:",
+      "fusstext": "Ware erhalten: ____________________ (Datum, Unterschrift)"
+    },
+    {
+      "id": "RE",
+      "name": "Rechnung",
+      "praefix": "RE",
+      "schema": "{P}{F}-{JJ}{MM}-{N:5}{PZA}",
+      "reset": "jahr",
+      "mitPreisen": true,
+      "nurMaterial": false,
+      "mitOptionen": false,
+      "untdid": "380",
+      "kopftext": "Für unsere Leistungen erlauben wir uns zu berechnen:",
+      "fusstext": "Vielen Dank für Ihren Auftrag."
+    },
+    {
+      "id": "GS",
+      "name": "Gutschrift / Rechnungskorrektur",
+      "praefix": "GS",
+      "schema": "{P}-{JJ}-{N:5}{PZ}",
+      "reset": "jahr",
+      "mitPreisen": true,
+      "nurMaterial": false,
+      "mitOptionen": false,
+      "untdid": "384",
+      "kopftext": "Wir korrigieren unsere Rechnung wie folgt:",
+      "fusstext": ""
+    }
+  ],
+  "zaehler": {
+    "AN|2026": 8,
+    "AB|2026": 3,
+    "LS|2026": 5,
+    "RE|2026": 46,
+    "GS|2026": 0
+  }
+}
