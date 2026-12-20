@@ -1,60 +1,65 @@
 <!doctype html>
-<html lang="de" data-layout="a" data-optik="glasklar">
+<html lang="de" data-v="6">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>T1 · Verwaltung · bunwichtig Werkstatt</title>
-<meta name="description" content="T1 – Auftrags- und Objektverwaltung für Gebäudereinigung mit Angeboten, Lieferscheinen, Rechnungen und ZUGFeRD-E-Rechnung. Läuft im Browser.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%231667b0'/%3E%3Ctext x='50' y='68' font-size='48' text-anchor='middle' font-family='Arial' font-weight='700' fill='%23fff'%3ET1%3C/text%3E%3C/svg%3E">
+<title>T1 · Varianten · bunwichtig Werkstatt</title>
+<meta name="description" content="T1 Verwaltung – Auswahl zwischen Original und kompakter Oberfläche.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<script>
-/* Darstellung vor dem ersten Zeichnen setzen, damit nichts aufblitzt */
-try{var q=new URLSearchParams(location.search),s=JSON.parse(localStorage.getItem('t1:darstellung')||'{}'),d=document.documentElement;
-  d.dataset.variante=q.get('variante')==='kompakt'?'kompakt':'standard';
-  d.dataset.layout=/^[abc]$/.test(q.get('layout'))?q.get('layout'):(s.layout||'a');d.dataset.optik=q.get('optik')||s.optik||'glasklar';}catch(e){}
-</script>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e0e10;--surface:#18181b;--well:#202024;--ink:#f6f5f2;--mut:#9b9a96;--line:#2a2a2f;--acc:#f6f5f2;--r:24px;--f:'Inter',system-ui,sans-serif;--fd:'Bricolage Grotesque',system-ui,sans-serif;--fm:'JetBrains Mono',monospace}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:16px/1.55 var(--f);-webkit-font-smoothing:antialiased}
+body{background:radial-gradient(ellipse at 75% -10%,#29292e 0,transparent 42%),var(--bg)}
+a{color:inherit;text-decoration:none}.wrap{max-width:1200px;margin:auto;padding:0 clamp(18px,4vw,48px)}
+header{height:76px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:650}.logo{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:800}.brand small{display:block;color:var(--mut);font-size:12px;font-weight:400}
+.back{color:var(--mut);font-size:14px}.back:hover{color:var(--ink)}
+main{padding-top:clamp(54px,9vw,100px);padding-bottom:80px}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;color:var(--mut);font:500 11px/1.4 var(--fm);letter-spacing:.09em;text-transform:uppercase}
+.eyebrow:before{content:"";width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 4px #22c55e20}
+h1{font:800 clamp(42px,7vw,76px)/.98 var(--fd);letter-spacing:-.055em;margin:20px 0 18px;max-width:850px}
+.lead{max-width:650px;color:var(--mut);font-size:17px;margin:0 0 48px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{position:relative;display:flex;flex-direction:column;min-height:300px;padding:clamp(22px,3vw,34px);border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden;transition:transform .25s,border-color .25s,background .25s}
+.card:hover{transform:translateY(-4px);border-color:#55555c;background:#1d1d21}
+.card .num{color:var(--mut);font:500 11px/1.4 var(--fm);letter-spacing:.1em}
+.card h2{font:700 clamp(28px,3vw,38px)/1.05 var(--fd);letter-spacing:-.035em;margin:36px 0 12px}
+.card p{color:var(--mut);max-width:48ch;margin:0 0 28px;flex:1}
+.action{display:inline-flex;align-items:center;gap:12px;align-self:flex-start;border-radius:999px;background:var(--ink);color:var(--bg);padding:12px 18px;font-weight:650;font-size:14px}
+.action span{font-size:18px;transition:transform .2s}.card:hover .action span{transform:translateX(4px)}
+.card.original{background:transparent}
+footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding:22px 0 30px;color:var(--mut);font-size:12px}
+@media(max-width:700px){header{height:66px}.cards{grid-template-columns:1fr}.card{min-height:260px}main{padding-top:52px}.lead{margin-bottom:32px}}
+</style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i-start" viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></symbol>
-  <symbol id="i-kunden" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.6c3 0 5 1.6 5.5 4.6"/></symbol>
-  <symbol id="i-objekte" viewBox="0 0 24 24"><path d="M4 21V5.5L12 3v18M12 8.5l8 2.5V21M2.5 21h19M7 8h2M7 12h2M7 16h2M15 14h2M15 17.5h2"/></symbol>
-  <symbol id="i-artikel" viewBox="0 0 24 24"><path d="M12 3 20 7v10l-8 4-8-4V7z M4 7l8 4 8-4 M12 11v10"/></symbol>
-  <symbol id="i-auftraege" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4M8.5 10h7M8.5 13.5h7M8.5 17h4"/></symbol>
-  <symbol id="i-belege" viewBox="0 0 24 24"><path d="M6 2.8h9l4 4V21l-2.3-1.4L14.3 21 12 19.6 9.7 21l-2.4-1.4L5 21V3.8a1 1 0 0 1 1-1z"/><path d="M14.5 3v4h4M8.5 11h7M8.5 14.5h7"/></symbol>
-  <symbol id="i-einstellungen" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.6M12 18.9v2.6M21.5 12h-2.6M5.1 12H2.5M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8M18.7 18.7l-1.8-1.8M7.1 7.1 5.3 5.3"/></symbol>
-  <symbol id="i-daten" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/></symbol>
-</svg>
-<div class="app">
-  <header class="top">
-    <button id="burger" class="burger" aria-label="Menü öffnen"><span></span></button>
-    <a class="logo" href="#/"><i>T1</i><span>Verwaltung<small>Glanzwerk Gebäudeservice</small></span></a>
-    <span class="sp"></span>
-    <span id="lokal" class="badge gelb" hidden title="Änderungen liegen nur in diesem Browser – unter Daten exportieren">Lokal geändert</span>
-    <button id="dp-btn" class="dp-btn" aria-expanded="false" aria-controls="dp"><span class="dp-dot"></span>Darstellung</button>
-    <a class="back" href="start.html">Varianten</a><a class="back" href="../">Werkstatt</a>
-    <div id="dp" class="dp" hidden></div>
-  </header>
-  <nav class="side" id="nav" aria-label="Hauptnavigation">
-    <div class="h">Stammdaten</div>
-    <a href="#/"><svg><use href="#i-start"/></svg><span>Übersicht</span></a>
-    <a href="#/kunden"><svg><use href="#i-kunden"/></svg><span>Kunden</span></a>
-    <a href="#/objekte"><svg><use href="#i-objekte"/></svg><span>Objekte</span></a>
-    <a href="#/artikel"><svg><use href="#i-artikel"/></svg><span>Artikel</span></a>
-    <div class="h">Vorgänge</div>
-    <a href="#/auftraege"><svg><use href="#i-auftraege"/></svg><span>Aufträge</span></a>
-    <a href="#/belege"><svg><use href="#i-belege"/></svg><span>Belege</span></a>
-    <div class="h">System</div>
-    <a href="#/einstellungen"><svg><use href="#i-einstellungen"/></svg><span>Einstellungen</span></a>
-    <a href="#/daten"><svg><use href="#i-daten"/></svg><span>Daten</span></a>
-  </nav>
-  <main id="view"><p class="mut" style="padding:24px">Daten werden geladen …</p></main>
+<div class="wrap">
+<header>
+<a class="brand" href="../"><span class="logo">b.</span><span>bunwichtig<small>Werkstatt</small></span></a>
+<a class="back" href="../">← Zur Werkstatt</a>
+</header>
+<main>
+<div class="eyebrow">Projekt 01 / Verwaltung</div>
+<h1>T1. Zwei Wege.<br>Eine Verwaltung.</h1>
+<p class="lead">Wähle die Oberfläche für T1. Die ursprüngliche Version bleibt vollständig erhalten. Die kompakte Variante ist eine separate Weiterentwicklung und kann unabhängig davon ausprobiert werden.</p>
+<section class="cards" aria-label="T1 Oberfläche auswählen">
+<a class="card" href="index.html?variante=kompakt">
+<div class="num">01 — NEUE VARIANTE</div>
+<h2>Kompakt</h2>
+<p>Ein dichteres Formularraster für breite Bildschirme, besser proportionierte Eingabefelder und Sprungkacheln, mit denen du direkt zu den Formularabschnitten gelangst.</p>
+<span class="action">Kompakte Variante öffnen <span>→</span></span>
+</a>
+<a class="card original" href="original.html">
+<div class="num">02 — ORIGINAL</div>
+<h2>Standard</h2>
+<p>Die bisherige T1-Oberfläche. Sie bleibt separat bestehen und wird durch die neue Variante nicht überschrieben.</p>
+<span class="action">Original öffnen <span>→</span></span>
+</a>
+</section>
+</main>
+<footer><span>bunwichtig / Werkstatt</span><span>T1 · Verwaltung</span></footer>
 </div>
-<div id="toasts" role="status" aria-live="polite"></div>
-<noscript><p style="padding:24px">T1 braucht JavaScript.</p></noscript>
-<script type="module" src="js/app.js"></script>
 </body>
 </html>
