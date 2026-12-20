@@ -342,3 +342,27 @@ pre.xml{background:#10161d;color:#dfe6ee;padding:16px;border-radius:var(--r);ove
   .app{display:block}main,.page{padding:0!important;border:0!important;box-shadow:none!important;background:none!important}.split{display:block}.paper{background:none;padding:0}
   .doc{box-shadow:none;max-width:none;padding:0;min-height:0}
 }
+
+
+/* Kompakt-Variante: dichteres Raster für breite Bildschirme */
+[data-variante="kompakt"] .page{max-width:1700px}
+[data-variante="kompakt"] .g4{grid-template-columns:repeat(6,minmax(0,1fr));gap:11px 12px}
+[data-variante="kompakt"] .g4>.w1{grid-column:span 2}
+[data-variante="kompakt"] .g4>.w2{grid-column:span 3}
+[data-variante="kompakt"] .g4>.w3{grid-column:span 4}
+[data-variante="kompakt"] .g4>.w4{grid-column:span 6}
+[data-variante="kompakt"] .fld input:not([type=checkbox]),[data-variante="kompakt"] .fld select,[data-variante="kompakt"] .fld textarea{min-width:0}
+[data-variante="kompakt"] .split{grid-template-columns:minmax(0,1fr) minmax(270px,310px);gap:16px}
+[data-variante="kompakt"] .jumpnav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+[data-variante="kompakt"] .jumpnav a{display:inline-flex;align-items:center;padding:8px 13px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font-size:13px;font-weight:600;text-decoration:none}
+[data-variante="kompakt"] .jumpnav a:hover,[data-variante="kompakt"] .jumpnav a:focus-visible{border-color:var(--acc);outline:none}
+[data-variante="kompakt"] .jump-target{scroll-margin-top:76px}
+@media(max-width:1150px){
+ [data-variante="kompakt"] .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+ [data-variante="kompakt"] .g4>.w1,[data-variante="kompakt"] .g4>.w2{grid-column:span 2}
+ [data-variante="kompakt"] .g4>.w3,[data-variante="kompakt"] .g4>.w4{grid-column:span 4}
+}
+@media(max-width:820px){
+ [data-variante="kompakt"] .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+ [data-variante="kompakt"] .g4>.w1,[data-variante="kompakt"] .g4>.w2,[data-variante="kompakt"] .g4>.w3,[data-variante="kompakt"] .g4>.w4{grid-column:span 2}
+}
