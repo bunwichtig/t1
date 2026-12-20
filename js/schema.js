@@ -85,12 +85,17 @@ export const AUFTRAG = [
     { k: 'objektId', l: 'Objekt', t: 'select', opts: db => db.objekte.map(o => [o.id, `${o.nr} · ${o.bezeichnung}`]), w: 3 },
     { k: 'titel', l: 'Titel', w: 4 },
     { k: 'art', l: 'Art', t: 'select', opts: [['einzel', 'Einzelauftrag'], ['vertrag', 'Vertrag (wiederkehrend, Monatsrechnung)']], w: 2 },
-    { k: 'statusId', l: 'Status', t: 'select', opts: 'cfg:auftragsstatus', w: 1 }, { k: 'datum', l: 'Datum', t: 'date', w: 1 },
-    { k: 'von', l: 'Ausführung / Vertrag ab', t: 'date', w: 1 }, { k: 'bis', l: 'bis', t: 'date', w: 1 }, { k: 'bestellnr', l: 'Bestellnr. des Kunden', w: 2 },
+    { k: 'statusId', l: 'Status', t: 'select', opts: 'cfg:auftragsstatus', w: 2 }
+  ] },
+  { titel: 'Termine', felder: [
+    { k: 'datum', l: 'Auftragsdatum', t: 'date', w: 1 }, { k: 'von', l: 'Ausführung / Vertrag ab', t: 'date', w: 1 }, { k: 'bis', l: 'bis', t: 'date', w: 1 }
+  ] },
+  { titel: 'Konditionen', felder: [
+    { k: 'bestellnr', l: 'Bestellnr. des Kunden', w: 2 },
     { k: 'steuerfallId', l: 'Steuerfall (leer = vom Objekt)', t: 'select', opts: 'cfg:steuerfaelle', leer: true, w: 2 },
-    { k: 'zahlungsbedingungId', l: 'Zahlungsbedingung (leer = Objekt/Kunde)', t: 'select', opts: 'cfg:zahlungsbedingungen', leer: true, w: 2 },
-    { k: 'notiz', l: 'Interne Notiz', t: 'textarea', w: 4 }
-  ] }
+    { k: 'zahlungsbedingungId', l: 'Zahlungsbedingung (leer = Objekt/Kunde)', t: 'select', opts: 'cfg:zahlungsbedingungen', leer: true, w: 2 }
+  ] },
+  { titel: 'Notiz', felder: [{ k: 'notiz', l: 'Interne Notiz', t: 'textarea', w: 4 }] }
 ];
 
 export const BELEG_KOPF = [
@@ -113,6 +118,16 @@ export const FIRMA = [
     { k: 'bank', l: 'Bank', w: 2 }, { k: 'iban', l: 'IBAN', w: 1 }, { k: 'bic', l: 'BIC', w: 1 },
     { k: 'glaeubigerId', l: 'Gläubiger-ID (SEPA)', w: 2 }, { k: 'kleinunternehmer', l: 'Kleinunternehmer nach § 19 UStG', t: 'check', w: 2 }
   ] }
+];
+
+// Gruppen der Einstellungen (linke Unternavigation)
+export const CFG_GRUPPEN = [
+  ['Firma', [['firma', 'Firmendaten'], ['filialen', 'Filialen / Mandanten']]],
+  ['Belege & Zahlung', [['belegarten', 'Belegarten & Nummern'], ['zahlungsbedingungen', 'Zahlungsbedingungen'], ['zahlarten', 'Zahlarten']]],
+  ['Steuern', [['mwst', 'MwSt.-Sätze'], ['steuerfaelle', 'Steuerfälle']]],
+  ['Artikel', [['artikelarten', 'Artikelarten'], ['artikelgruppen', 'Artikelgruppen'], ['einheiten', 'Einheiten']]],
+  ['Kunden & Objekte', [['kundengruppen', 'Kundengruppen'], ['preislisten', 'Preislisten'], ['anreden', 'Anreden'], ['funktionen', 'Funktionen'], ['objektarten', 'Objektarten']]],
+  ['Aufträge & Verträge', [['auftragsstatus', 'Auftragsstatus'], ['intervalle', 'Intervalle']]]
 ];
 
 // Konfigurierbare Listen (Einstellungen). Spalte "id" ist der interne Schlüssel.

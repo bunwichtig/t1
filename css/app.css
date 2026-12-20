@@ -281,6 +281,46 @@ table.cfg textarea{min-width:220px}
 [data-layout="c"] .page .frm legend{background:var(--well);border-radius:4px}
 [data-layout="c"][data-optik="formular"] .page .frm .sec,[data-layout="c"][data-optik="formular"] .page .frm legend{background:transparent}
 
+/* Detailrahmen: Registerkarten + Nebenliste */
+:root{--stick:56px;--neben:clamp(132px,10%,180px)}
+[data-layout="b"]{--stick:101px}
+.detail{display:grid;grid-template-columns:minmax(0,1fr) var(--neben);gap:20px;align-items:start}
+.register{position:sticky;top:var(--stick);z-index:20;display:flex;gap:2px;overflow-x:auto;margin:0 0 16px;padding:8px 0 0;background:var(--bg);border-bottom:1px solid var(--line-2);scrollbar-width:none}
+[data-layout="c"] .register{background:var(--surface)}
+[data-optik="seife"] .register,[data-optik="glasklar"] .register{background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px)}
+.register button{flex:none;border:1px solid transparent;border-bottom:0;background:none;color:var(--mut);font:600 13px/1 var(--f);padding:10px 14px 11px;border-radius:var(--r-s) var(--r-s) 0 0;cursor:pointer;margin-bottom:-1px}
+.register button:hover{color:var(--ink)}
+.register button[aria-current]{color:var(--ink);background:var(--surface);border-color:var(--line-2);border-bottom:1px solid var(--surface)}
+[data-layout="c"] .register button[aria-current]{background:var(--well);border-bottom-color:var(--well)}
+[data-optik="werkhalle"] .register button[aria-current]{background:var(--ink);color:var(--on-acc);border-color:var(--ink)}
+.frm .sec,.blk,[data-tab]{scroll-margin-top:calc(var(--stick) + 64px)}
+.blk h2{margin-top:26px}
+.hinweis:empty{display:none}
+.neben{position:sticky;top:calc(var(--stick) + 14px);max-height:calc(100vh - var(--stick) - 28px);display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;margin-top:4px}
+.neben .nh{display:flex;justify-content:space-between;align-items:center;padding:10px 10px 6px 12px;font-size:13px}
+.neben .nh a{width:24px;height:24px;display:grid;place-items:center;border-radius:var(--r-s);background:var(--acc);color:var(--on-acc);font-weight:700;text-decoration:none}
+.neben .nq{margin:0 8px 6px;width:auto;padding:5px 8px;font-size:12px}
+.neben .nl{overflow:auto;padding:0 6px 8px}
+.neben .nl a{display:block;padding:6px 7px;border-radius:var(--r-s);color:var(--ink);font-size:12.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.neben .nl a small{display:block;font:500 10.5px/1.3 var(--fn);color:var(--mut)}
+.neben .nl a:hover{background:var(--acc-soft);text-decoration:none}
+.neben .nl a[aria-current]{background:var(--acc);color:var(--on-acc)}.neben .nl a[aria-current] small{color:inherit;opacity:.75}
+.page:has(.neben) .savebar{right:calc(var(--neben) + 60px)}
+@media (max-width:1199px){.detail{grid-template-columns:minmax(0,1fr)}.neben{display:none}.page:has(.neben) .savebar{right:22px}}
+
+/* Einstellungen gruppiert */
+.cfgwrap{display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px;align-items:start}
+.cfgnav{position:sticky;top:calc(var(--stick) + 14px);background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:8px;box-shadow:var(--shadow)}
+.cfgnav .cg p{margin:10px 8px 4px;font-size:12px;font-weight:650;color:var(--mut)}
+.cfgnav .cg:first-child p{margin-top:4px}
+.cfgnav a{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-radius:var(--r-s);color:var(--ink);font-size:13.5px}
+.cfgnav a:hover{background:var(--well);text-decoration:none}
+.cfgnav a[aria-current]{background:var(--acc);color:var(--on-acc)}
+.cfgnav small{font:500 11px var(--fn);opacity:.6}
+.cfgsel{display:none}
+.cfgpfad{margin:0;color:var(--mut);font-size:12.5px}.cfgtit{margin:2px 0 14px;font-size:calc(var(--h1) - 4px)}
+@media (max-width:900px){.cfgwrap{grid-template-columns:minmax(0,1fr)}.cfgnav{position:static;padding:0;border:0;box-shadow:none;background:none}.cfgnav .cg{display:none}.cfgsel{display:block}}
+
 /* ====================== 5 · Beleg & Druck ====================== */
 .split{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:20px;align-items:start}
 .side-card{position:sticky;top:76px}
@@ -338,7 +378,7 @@ pre.xml{background:#10161d;color:#dfe6ee;padding:16px;border-radius:var(--r);ove
 @media print{
   @page{size:A4;margin:14mm 16mm}
   body{background:#fff}
-  .top,.side,.ph,.side-card,.savebar,#toasts,#xmlv,.dp,h2:not(.d-tit){display:none!important}
+  .top,.side,.ph,.side-card,.savebar,#toasts,#xmlv,.dp,.register,.neben,h2:not(.d-tit){display:none!important}
   .app{display:block}main,.page{padding:0!important;border:0!important;box-shadow:none!important;background:none!important}.split{display:block}.paper{background:none;padding:0}
   .doc{box-shadow:none;max-width:none;padding:0;min-height:0}
 }

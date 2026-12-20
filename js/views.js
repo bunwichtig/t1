@@ -2,7 +2,7 @@
 import { esc, eur, num2, dDE, today, uid, clone, byId, nameOf, getP } from './util.js';
 import { db, put, del, save, exportAlles, importAlles, zuruecksetzen, lokal, SAMMLUNGEN } from './store.js';
 import { $, $$, formular, binde, tabelle, toast, download, badge, feld, optionen } from './ui.js';
-import { KUNDE, ANSPRECHPARTNER, OBJEKT, ARTIKEL, AUFTRAG, BELEG_KOPF, FIRMA, CFG_LISTEN } from './schema.js';
+import { KUNDE, ANSPRECHPARTNER, OBJEKT, ARTIKEL, AUFTRAG, BELEG_KOPF, FIRMA, CFG_LISTEN, CFG_GRUPPEN } from './schema.js';
 import { positionsEditor } from './positionen.js';
 import { kontext, kundenName, ausAuftrag, leererBeleg, kopiereBeleg, festschreiben } from './beleg.js';
 import { berechne } from './calc.js';
@@ -29,6 +29,66 @@ const belegStatus = b => b.status === 'entwurf' ? badge('Entwurf', 'gelb') : b.s
 const belegSumme = b => (b.snapshot ? b.snapshot.summen : kontext(b, db).summen).brutto;
 const belegKunde = b => b.snapshot?.kunde?.name || kundenName(byId(db.kunden, b.kundeId));
 const artName = id => nameOf(db.config.belegarten, id, id);
+
+// ---------- Detailrahmen: Registerkarten + Nebenliste ----------
+const NEBEN = {
+  kunden: { titel: 'Kunden', list: () => db.kunden, label: k => kundenName(k), nr: k => k.nr },
+  objekte: { titel: 'Objekte', list: () => db.objekte, label: o => o.bezeichnung, nr: o => o.nr },
+  artikel: { titel: 'Artikel', list: () => db.artikel, label: a => a.bezeichnung, nr: a => a.nr },
+  auftraege: { titel: 'Aufträge', list: () => db.auftraege, label: a => a.titel || a.nr, nr: a => a.nr }
+};
+const kurz = (t, n = 15) => { t = String(t || ''); return t.length > n ? t.slice(0, n).trimEnd() + '…' : t; };
+
+/** Legt um den Seiteninhalt ein Raster: links Inhalt mit Registerkarten, rechts (PC) die Liste der anderen Datensätze. */
+function detailRahmen(el, typ, id) {
+  const main = document.createElement('div'); main.className = 'dmain';
+  main.append(...[...el.children].filter(c => !c.classList.contains('savebar')));
+  const d = NEBEN[typ], list = d.list();
+  const aside = document.createElement('aside'); aside.className = 'neben'; aside.setAttribute('aria-label', 'Weitere ' + d.titel);
+  aside.innerHTML = `<div class="nh"><b>${esc(d.titel)}</b><a href="#/${typ}/neu" title="Neu anlegen">+</a></div>
+    <input type="search" class="nq" placeholder="Filtern" aria-label="${esc(d.titel)} filtern">
+    <div class="nl">${list.map(x => `<a href="#/${typ}/${x.id}" title="${esc(d.nr(x) + ' · ' + d.label(x))}"${x.id === id ? ' aria-current="page"' : ''}><small>${esc(d.nr(x))}</small>${esc(kurz(d.label(x)))}</a>`).join('')}</div>`;
+  const wrap = document.createElement('div'); wrap.className = 'detail';
+  wrap.append(main, aside); el.prepend(wrap);
+  aside.querySelector('.nq').addEventListener('input', e => { const q = e.target.value.toLowerCase(); aside.querySelectorAll('.nl a').forEach(a => a.hidden = q && !a.title.toLowerCase().includes(q)); });
+  requestAnimationFrame(() => aside.querySelector('[aria-current]')?.scrollIntoView({ block: 'center' }));
+  register(main);
+  return main;
+}
+
+/** Macht aus Fieldsets und H2-Abschnitten Registerkarten. Alles bleibt untereinander sichtbar; ein Klick springt hinunter. */
+function register(root) {
+  const secs = []; let cur = null;
+  for (const k of [...root.children]) {
+    if (k.matches('.ph,.hinweis,.savebar,nav.register,#pvw')) { cur = null; continue; }
+    if (k.tagName === 'FORM') { k.querySelectorAll(':scope > fieldset.sec').forEach(f => secs.push([f, f.querySelector('legend')?.textContent])); cur = null; continue; }
+    if (k.tagName === 'H2') { cur = document.createElement('section'); cur.className = 'blk'; k.before(cur); cur.appendChild(k); secs.push([cur, k.textContent]); continue; }
+    if (k.dataset.tab) { secs.push([k, k.dataset.tab]); cur = null; continue; }
+    if (cur) cur.appendChild(k);
+  }
+  if (secs.length < 2) return;
+  const nav = document.createElement('nav'); nav.className = 'register'; nav.setAttribute('aria-label', 'Abschnitte');
+  nav.innerHTML = secs.map(([, t], i) => `<button type="button" data-reg="${i}">${esc(String(t).replace(/\s*\(.*\)\s*$/, ''))}</button>`).join('');
+  const first = secs[0][0], anker = first.closest('form') && first.closest('form').parentElement === root ? first.closest('form') : first;
+  anker.before(nav);
+  const setze = i => nav.querySelectorAll('button').forEach((b, j) => b.toggleAttribute('aria-current', i === j));
+  let klick = 0;
+  nav.addEventListener('click', e => {
+    const b = e.target.closest('[data-reg]'); if (!b) return;
+    const i = Number(b.dataset.reg); setze(i); klick = Date.now();
+    secs[i][0].scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    b.scrollIntoView({ block: 'nearest', inline: 'center' });
+  });
+  const spy = () => {
+    if (Date.now() - klick < 900 || !nav.isConnected) return;
+    const off = nav.getBoundingClientRect().bottom + 24;
+    let a = 0; secs.forEach(([s], i) => { if (s.getBoundingClientRect().top <= off) a = i; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) a = secs.length - 1;
+    setze(a);
+  };
+  if (window.__regSpy) removeEventListener('scroll', window.__regSpy);
+  window.__regSpy = spy; addEventListener('scroll', spy, { passive: true }); setze(0);
+}
 
 /** Speichern-Leiste mit Dirty-Anzeige */
 function speicherLeiste(el, onSave, extra = '') {
@@ -90,6 +150,7 @@ export function kundeDetail(el, [id]) {
        ${neu ? '' : `<h2>Objekte</h2>${tabelle([{ l: 'Nr.', v: o => o.nr }, { l: 'Bezeichnung', v: o => o.bezeichnung }, { l: 'Art', v: o => nameOf(db.config.objektarten, o.objektartId) }, { l: 'Ort', v: o => o.objektadresse.ort }], objekte, o => '#/objekte/' + o.id)}
        <h2>Belege</h2>${tabelle([{ l: 'Datum', v: b => dDE(b.datum) }, { l: 'Art', v: b => artName(b.art) }, { l: 'Nummer', v: b => b.nr || '—' }, { l: 'Status', v: belegStatus, html: true }, { l: 'Betrag', v: b => eur(belegSumme(b)), r: true }],
          db.belege.filter(b => b.kundeId === k.id), b => '#/belege/' + b.id)}`}`;
+    detailRahmen(el, 'kunden', k.id);
     aps();
     binde($('form', el), k, () => mark());
     $('#apadd').onclick = () => { k.ansprechpartner.push({ id: uid('ap'), anredeId: 'herr', vorname: '', nachname: '', haupt: !k.ansprechpartner.length, objektIds: [] }); aps(); mark(); };
@@ -141,11 +202,12 @@ export function objektDetail(el, [id], q) {
   el.innerHTML = kopf(neu ? 'Neues Objekt' : esc(o.bezeichnung), neu ? '' : `${esc(o.nr)} · Kunde <a href="#/kunden/${kd?.id}">${esc(kundenName(kd))}</a>`,
     neu ? '' : `<a class="btn ghost" href="#/auftraege/neu?objekt=${o.id}">+ Auftrag</a><a class="btn ghost" href="#/belege/neu?objekt=${o.id}">+ freier Beleg</a><button class="btn ghost danger" id="del">Löschen</button>`) +
     `<form class="frm" onsubmit="return false">${formular(OBJEKT, o)}</form>
-    ${neu ? '' : `<h2>Ansprechpartner für dieses Objekt</h2>${aps.length ? `<div class="tw"><table class="list"><tbody>${aps.map(a => `<tr><td>${esc(a.vorname)} ${esc(a.nachname)}</td><td>${esc(nameOf(db.config.funktionen, a.funktionId))}</td><td>${esc(a.telefon || a.mobil)}</td><td>${esc(a.email)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="mut">Zuordnung beim Kunden unter „Ansprechpartner“.</p>'}
+    ${neu ? '' : `<h2>Ansprechpartner</h2>${aps.length ? `<div class="tw"><table class="list"><tbody>${aps.map(a => `<tr><td>${esc(a.vorname)} ${esc(a.nachname)}</td><td>${esc(nameOf(db.config.funktionen, a.funktionId))}</td><td>${esc(a.telefon || a.mobil)}</td><td>${esc(a.email)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="mut">Zuordnung beim Kunden unter „Ansprechpartner“.</p>'}
     <h2>Aufträge</h2>${tabelle([{ l: 'Nr.', v: a => a.nr }, { l: 'Titel', v: a => a.titel }, { l: 'Art', v: a => a.art === 'vertrag' ? 'Vertrag' : 'Einzel' }, { l: 'Status', v: a => nameOf(db.config.auftragsstatus, a.statusId) }],
       db.auftraege.filter(a => a.objektId === o.id), a => '#/auftraege/' + a.id)}
     <h2>Belege</h2>${tabelle([{ l: 'Datum', v: b => dDE(b.datum) }, { l: 'Art', v: b => artName(b.art) }, { l: 'Nummer', v: b => b.nr || '—' }, { l: 'Status', v: belegStatus, html: true }, { l: 'Betrag', v: b => eur(belegSumme(b)), r: true }],
       db.belege.filter(b => b.objektId === o.id), b => '#/belege/' + b.id)}`}`;
+  detailRahmen(el, 'objekte', o.id);
   const abw = () => ['rechnungsadresse', 'lieferadresse'].forEach(p => $$(`[data-k^="${p}."]:not([data-k$="abweichend"])`, el).forEach(i => i.closest('.fld').classList.toggle('aus', !o[p].abweichend)));
   binde($('form', el), o, (k) => { mark(); if (k.endsWith('abweichend')) abw(); });
   abw(); klickbar(el);
@@ -170,7 +232,10 @@ export function artikelDetail(el, [id]) {
   const a = neu ? { id: uid('a'), nr: '', bezeichnung: '', artId: 'leistung', gruppeId: '', einheitId: 'std', ek: 0, vk: 0, mwstId: '19', langtext: '', aktiv: true } : clone(byId(db.artikel, id));
   if (!a) { el.innerHTML = '<p>Artikel nicht gefunden.</p>'; return; }
   el.innerHTML = kopf(neu ? 'Neuer Artikel' : esc(a.bezeichnung), neu ? '' : esc(a.nr), neu ? '' : '<button class="btn ghost danger" id="del">Löschen</button>') +
-    `<form class="frm" onsubmit="return false">${formular(ARTIKEL, a)}</form><p class="mut" id="marge"></p>`;
+    `<p class="hinweis" id="marge"></p><form class="frm" onsubmit="return false">${formular(ARTIKEL, a)}</form>
+    ${neu ? '' : `<h2>Verwendung</h2>${tabelle([{ l: 'Nr.', v: x => x.nr }, { l: 'Auftrag', v: x => x.titel }, { l: 'Menge', v: x => num2(x.positionen.filter(p => p.artikelId === a.id).reduce((s, p) => s + (Number(p.menge) || 0), 0)), r: true }],
+      db.auftraege.filter(x => x.positionen.some(p => p.artikelId === a.id)), x => '#/auftraege/' + x.id)}`}`;
+  detailRahmen(el, 'artikel', a.id); klickbar(el);
   const marge = () => $('#marge').textContent = a.vk ? `Rohertrag ${eur(a.vk - a.ek)} je Einheit · Marge ${Math.round((a.vk - a.ek) / a.vk * 100)} %` + (a.minuten ? ` · ${eur(a.vk / a.minuten * 60)} je Stunde` : '') : '';
   binde($('form', el), a, () => { mark(); marge(); }); marge();
   if (!neu) $('#del').onclick = async () => { if (confirm('Artikel löschen? Bestehende Positionen behalten ihre Werte.')) { await del('artikel', a.id); state.dirty = false; go('#/artikel'); } };
@@ -202,10 +267,11 @@ export function auftragDetail(el, [id], q) {
     neu ? '' : '<button class="btn ghost danger" id="del">Löschen</button>') +
     `<form class="frm" onsubmit="return false">${formular(AUFTRAG, a)}</form>
      <h2>Positionen</h2><div id="pos"></div>
-     ${neu ? '' : `<div class="card belegbox"><h3>Beleg erzeugen</h3><p class="mut">Erzeugt einen Entwurf, den du prüfen und dann festschreiben kannst. Lieferschein enthält nur Material.</p>
+     ${neu ? '' : `<div class="card belegbox" data-tab="Beleg erzeugen"><h3>Beleg erzeugen</h3><p class="mut">Erzeugt einen Entwurf, den du prüfen und dann festschreiben kannst. Lieferschein enthält nur Material.</p>
        <div class="acts left">${arten.filter(x => x.id !== 'GS').map(x => `<button class="btn s ${x.id === 'RE' ? '' : 'ghost'}" data-beleg="${x.id}">${esc(x.name)}</button>`).join('')}</div>
        <div class="acts left vertragszeile"${a.art === 'vertrag' ? '' : ' hidden'}><label class="mut">Monatsrechnung für</label><input type="month" id="monat" value="${monat}"><button class="btn s" data-beleg="RE" data-monat="1">Monatsrechnung erzeugen</button></div></div>
-       <h2>Belege zu diesem Auftrag</h2>${tabelle([{ l: 'Datum', v: b => dDE(b.datum) }, { l: 'Art', v: b => artName(b.art) }, { l: 'Nummer', v: b => b.nr || '—' }, { l: 'Zeitraum', v: b => b.leistungVon ? dDE(b.leistungVon) + '–' + dDE(b.leistungBis) : '' }, { l: 'Status', v: belegStatus, html: true }, { l: 'Betrag', v: b => eur(belegSumme(b)), r: true }], belege, b => '#/belege/' + b.id)}`}`;
+       <h2>Belege</h2>${tabelle([{ l: 'Datum', v: b => dDE(b.datum) }, { l: 'Art', v: b => artName(b.art) }, { l: 'Nummer', v: b => b.nr || '—' }, { l: 'Zeitraum', v: b => b.leistungVon ? dDE(b.leistungVon) + '–' + dDE(b.leistungBis) : '' }, { l: 'Status', v: belegStatus, html: true }, { l: 'Betrag', v: b => eur(belegSumme(b)), r: true }], belege, b => '#/belege/' + b.id)}`}`;
+  detailRahmen(el, 'auftraege', a.id);
   const steuerfall = () => a.steuerfallId || objekt()?.steuerfallId || 'normal';
   let pe = positionsEditor($('#pos', el), a.positionen, { vertrag: a.art === 'vertrag', steuerfall, kunde, onChange: () => mark() });
   binde($('form', el), a, k => {
@@ -352,9 +418,14 @@ export function dokument(b, k) {
 
 // =============================== Einstellungen ===============================
 export function einstellungen(el, [tab = 'firma']) {
-  const tabs = [['firma', 'Firma'], ...Object.entries(CFG_LISTEN).map(([k, v]) => [k, v.titel])];
+  const gruppe = CFG_GRUPPEN.find(([, l]) => l.some(([k]) => k === tab)) || CFG_GRUPPEN[0];
+  const titel = gruppe[1].find(([k]) => k === tab)?.[1] || 'Firmendaten';
   el.innerHTML = kopf('Einstellungen', 'Konfigurierbare Listen und Felder – alles hier landet in config.json') +
-    `<div class="tabs wrap">${tabs.map(([k, n]) => `<a href="#/einstellungen/${k}"${k === tab ? ' aria-current="page"' : ''}>${esc(n)}</a>`).join('')}</div><div id="cfg"></div>`;
+    `<div class="cfgwrap"><nav class="cfgnav" aria-label="Einstellungen">${CFG_GRUPPEN.map(([g, l]) => `<div class="cg${g === gruppe[0] ? ' auf' : ''}"><p>${esc(g)}</p>${
+      l.map(([k, n]) => `<a href="#/einstellungen/${k}"${k === tab ? ' aria-current="page"' : ''}>${esc(n)}${k !== 'firma' && Array.isArray(db.config[k]) ? `<small>${db.config[k].length}</small>` : ''}</a>`).join('')}</div>`).join('')}
+      <select class="cfgsel" aria-label="Bereich wählen">${CFG_GRUPPEN.map(([g, l]) => `<optgroup label="${esc(g)}">${l.map(([k, n]) => `<option value="${k}"${k === tab ? ' selected' : ''}>${esc(n)}</option>`).join('')}</optgroup>`).join('')}</select></nav>
+    <div class="cfgbody"><p class="cfgpfad">${esc(gruppe[0])}</p><h2 class="cfgtit">${esc(titel)}</h2><div id="cfg"></div></div></div>`;
+  $('.cfgsel', el).onchange = e => go('#/einstellungen/' + e.target.value);
   const box = $('#cfg', el);
   const c = clone(db.config);
   if (tab === 'firma') {
