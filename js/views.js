@@ -10,6 +10,29 @@ import { erzeugeXML, PROFILE } from './zugferd.js';
 import { formatNummer, naechsteNummer } from './nummern.js';
 
 export const state = { dirty: false };
+function sprungNavigation(el) {
+  const bereiche = [...el.querySelectorAll('.frm fieldset.sec')];
+  if (!bereiche.length) return;
+  const links = bereiche.map((b, i) => {
+    const id = 'sprung-' + i;
+    b.id = id;
+    b.classList.add('jump-target');
+    return { id, titel: b.querySelector('legend')?.textContent?.trim() || 'Abschnitt ' + (i + 1) };
+  });
+  const nav = document.createElement('nav');
+  nav.className = 'jumpnav';
+  nav.setAttribute('aria-label', 'Direkt zu Formularabschnitt');
+  nav.innerHTML = links.map(x => '<a href="#' + x.id + '">' + esc(x.titel) + '</a>').join('');
+  const anker = el.querySelector('.ph');
+  if (anker) anker.insertAdjacentElement('afterend', nav);
+  nav.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#sprung-"]');
+    if (!a) return;
+    e.preventDefault();
+    el.querySelector(a.getAttribute('href'))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+}
+
 const go = h => { if (location.hash === h) window.dispatchEvent(new HashChangeEvent('hashchange')); else location.hash = h; };
 const kopf = (titel, sub = '', aktionen = '') => `<div class="ph"><div><h1>${titel}</h1>${sub ? `<p class="mut">${sub}</p>` : ''}</div><div class="acts">${aktionen}</div></div>`;
 const naechsteNr = (list, start, pre = '') => {
@@ -91,6 +114,7 @@ export function kundeDetail(el, [id]) {
        <h2>Belege</h2>${tabelle([{ l: 'Datum', v: b => dDE(b.datum) }, { l: 'Art', v: b => artName(b.art) }, { l: 'Nummer', v: b => b.nr || '—' }, { l: 'Status', v: belegStatus, html: true }, { l: 'Betrag', v: b => eur(belegSumme(b)), r: true }],
          db.belege.filter(b => b.kundeId === k.id), b => '#/belege/' + b.id)}`}`;
     aps();
+    sprungNavigation(el);
     binde($('form', el), k, () => mark());
     $('#apadd').onclick = () => { k.ansprechpartner.push({ id: uid('ap'), anredeId: 'herr', vorname: '', nachname: '', haupt: !k.ansprechpartner.length, objektIds: [] }); aps(); mark(); };
     if (!neu) $('#del').onclick = async () => {
@@ -147,6 +171,7 @@ export function objektDetail(el, [id], q) {
     <h2>Belege</h2>${tabelle([{ l: 'Datum', v: b => dDE(b.datum) }, { l: 'Art', v: b => artName(b.art) }, { l: 'Nummer', v: b => b.nr || '—' }, { l: 'Status', v: belegStatus, html: true }, { l: 'Betrag', v: b => eur(belegSumme(b)), r: true }],
       db.belege.filter(b => b.objektId === o.id), b => '#/belege/' + b.id)}`}`;
   const abw = () => ['rechnungsadresse', 'lieferadresse'].forEach(p => $$(`[data-k^="${p}."]:not([data-k$="abweichend"])`, el).forEach(i => i.closest('.fld').classList.toggle('aus', !o[p].abweichend)));
+  sprungNavigation(el);
   binde($('form', el), o, (k) => { mark(); if (k.endsWith('abweichend')) abw(); });
   abw(); klickbar(el);
   if (!neu) $('#del').onclick = async () => {
