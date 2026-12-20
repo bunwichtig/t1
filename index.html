@@ -11,6 +11,7 @@
 <script>
 /* Darstellung vor dem ersten Zeichnen setzen, damit nichts aufblitzt */
 try{var q=new URLSearchParams(location.search),s=JSON.parse(localStorage.getItem('t1:darstellung')||'{}'),d=document.documentElement;
+  d.dataset.variante=q.get('variante')==='kompakt'?'kompakt':'standard';
   d.dataset.layout=/^[abc]$/.test(q.get('layout'))?q.get('layout'):(s.layout||'a');d.dataset.optik=q.get('optik')||s.optik||'glasklar';}catch(e){}
 </script>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -34,7 +35,7 @@ try{var q=new URLSearchParams(location.search),s=JSON.parse(localStorage.getItem
     <span class="sp"></span>
     <span id="lokal" class="badge gelb" hidden title="Änderungen liegen nur in diesem Browser – unter Daten exportieren">Lokal geändert</span>
     <button id="dp-btn" class="dp-btn" aria-expanded="false" aria-controls="dp"><span class="dp-dot"></span>Darstellung</button>
-    <a class="back" href="../">Werkstatt</a>
+    <a class="back" href="start.html">Varianten</a><a class="back" href="../">Werkstatt</a>
     <div id="dp" class="dp" hidden></div>
   </header>
   <nav class="side" id="nav" aria-label="Hauptnavigation">
