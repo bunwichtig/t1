@@ -20,6 +20,12 @@ Live: https://bunwichtig.github.io/dev/t1/
 | `sql/schema.sql` | Entwurf MySQL/MariaDB-Schema |
 | `tools/` | Seed-Skript, XML-Export, Validator |
 
+## Darstellung
+3 Layouts (A Seitenleiste, B Menüband, C Schiene) × 10 Optiken (Glasklar, Kachel, Nachtschicht, Seife, Hanse,
+Werkhalle, Klassik-ERP, Minze, Formular, Tiefsee). Umschalter oben rechts, gespeichert im Browser,
+per Link: `?layout=b&optik=werkhalle`. Optiken sind reine CSS-Variablenblöcke in `css/app.css`
+(`[data-optik="…"]`), Schriften lädt `js/darstellung.js` bei Bedarf nach. Belege und Druck bleiben neutral weiß.
+
 ## Datenmodell
 Kunde → Objekte → Aufträge → Belege. Ein Objekt trägt Objekt-, Rechnungs- und Lieferanschrift,
 Steuerfall und Zahlungsbedingung. Vorrang: Beleg → Auftrag → Objekt → Kunde.

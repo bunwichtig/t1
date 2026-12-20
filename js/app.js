@@ -2,6 +2,9 @@
 import { init, lokal } from './store.js';
 import * as V from './views.js';
 import { $, $$, toast } from './ui.js';
+import { lesen, anwenden, umschalter } from './darstellung.js';
+
+anwenden(lesen());
 
 const ROUTES = {
   '': V.dashboard, kunden: [V.kundenListe, V.kundeDetail], objekte: [V.objekteListe, V.objektDetail],
@@ -37,6 +40,7 @@ function route() {
 window.addEventListener('hashchange', route);
 window.addEventListener('beforeunload', e => { if (V.state.dirty) { e.preventDefault(); e.returnValue = ''; } });
 document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 's') { const b = $('#save'); if (b) { e.preventDefault(); b.click(); } } });
+umschalter($('#dp-btn'), $('#dp'));
 $('#burger').onclick = () => document.body.classList.toggle('menu');
 
 init().then(route).catch(e => { $('#view').innerHTML = `<div class="msg err">Daten konnten nicht geladen werden: ${e.message}</div>`; });

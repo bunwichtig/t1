@@ -42,18 +42,29 @@ function speicherLeiste(el, onSave, extra = '') {
 export function dashboard(el) {
   const re = db.belege.filter(b => b.art === 'RE' && b.status === 'gebucht');
   const offen = re.filter(b => !b.bezahlt);
+  const ueber = offen.filter(b => b.snapshot.zahlung.faellig < today());
+  const summeOffen = offen.reduce((s, b) => s + b.snapshot.summen.brutto, 0);
   const vertr = db.auftraege.filter(a => a.art === 'vertrag' && a.statusId === 'aktiv');
-  const vol = vertr.reduce((s, a) => s + a.positionen.filter(p => p.typ === 'artikel' && (p.flag || 'normal') === 'normal')
-    .reduce((t, p) => t + p.menge * (byId(db.config.intervalle, p.intervallId)?.proMonat || 1) * p.preis * (1 - (p.rabatt || 0) / 100), 0), 0);
-  const kach = (z, l, h) => `<a class="tile" href="${h}"><b>${z}</b><span>${l}</span></a>`;
-  el.innerHTML = kopf('Übersicht', `${db.config.firma.name} · Stand ${dDE(today())}`) +
-    `<div class="tiles">${kach(db.kunden.length, 'Kunden', '#/kunden')}${kach(db.objekte.length, 'Objekte', '#/objekte')}${kach(db.auftraege.length, 'Aufträge', '#/auftraege')}${kach(db.artikel.length, 'Artikel', '#/artikel')}
-      ${kach(eur(offen.reduce((s, b) => s + b.snapshot.summen.brutto, 0)), `offene Rechnungen (${offen.length})`, '#/belege?art=RE')}${kach(eur(vol), `Vertragsvolumen / Monat netto (${vertr.length})`, '#/auftraege')}</div>
-    <h2>Letzte Belege</h2>` +
-    tabelle([{ l: 'Datum', v: b => dDE(b.datum) }, { l: 'Art', v: b => artName(b.art) }, { l: 'Nummer', v: b => b.nr || '—' }, { l: 'Kunde', v: belegKunde },
-      { l: 'Status', v: belegStatus, html: true }, { l: 'Betrag', v: b => eur(belegSumme(b)), r: true }],
+  const mv = a => a.positionen.filter(p => p.typ === 'artikel' && (p.flag || 'normal') === 'normal')
+    .reduce((t, p) => t + p.menge * (byId(db.config.intervalle, p.intervallId)?.proMonat || 1) * p.preis * (1 - (p.rabatt || 0) / 100), 0);
+  const vol = vertr.reduce((s, a) => s + mv(a), 0);
+  const entw = db.belege.filter(b => b.status === 'entwurf');
+  const h = new Date().getHours(), gruss = h < 11 ? 'Guten Morgen' : h < 18 ? 'Guten Tag' : 'Guten Abend';
+  const kach = (z, l, href, icon) => `<a class="tile" href="${href}"><b>${z}</b><span><svg><use href="#i-${icon}"/></svg>${l}</span></a>`;
+  el.innerHTML = `<div class="hello"><section class="hero"><svg class="welle" viewBox="0 0 340 220"><path d="M0 120c40-30 80-30 120 0s80 30 120 0 80-30 120 0M0 160c40-30 80-30 120 0s80 30 120 0 80-30 120 0M0 80c40-30 80-30 120 0s80 30 120 0 80-30 120 0"/></svg>
+      <div><h1>${gruss}.</h1><p>${esc(db.config.firma.name)} · ${new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</p></div>
+      <div class="gross">${eur(vol)}<small>Vertragsvolumen pro Monat (netto) aus ${vertr.length} laufenden Verträgen</small></div></section>
+    <div class="tiles">${kach(eur(summeOffen), `${offen.length} offene Rechnungen${ueber.length ? `, ${ueber.length} überfällig` : ''}`, '#/belege?art=RE', 'belege')}
+      ${kach(entw.length, 'Entwürfe warten aufs Festschreiben', '#/belege', 'auftraege')}
+      ${kach(db.kunden.filter(k => k.status === 'aktiv').length, `aktive Kunden mit ${db.objekte.length} Objekten`, '#/kunden', 'kunden')}
+      ${kach(db.artikel.length, 'Artikel und Leistungen', '#/artikel', 'artikel')}</div></div>
+    <div class="duo"><div><h2>Letzte Belege</h2>` +
+    tabelle([{ l: 'Datum', v: b => dDE(b.datum) }, { l: 'Beleg', v: b => `${esc(artName(b.art))} ${esc(b.nr || '')} ${b.status === 'gebucht' ? '' : belegStatus(b)}<div class="mut small">${esc(belegKunde(b))}</div>`, html: true },
+      { l: 'Betrag', v: b => eur(belegSumme(b)), r: true }],
       [...db.belege].sort((a, b) => (b.datum + b.erstellt).localeCompare(a.datum + a.erstellt)).slice(0, 8), b => '#/belege/' + b.id) +
-    `<h2>Aktive Verträge</h2>` + tabelle([{ l: 'Nr.', v: a => a.nr }, { l: 'Titel', v: a => a.titel }, { l: 'Objekt', v: a => byId(db.objekte, a.objektId)?.bezeichnung || '' }], vertr, a => '#/auftraege/' + a.id);
+    `</div><div><h2>Laufende Verträge</h2>` + tabelle([{ l: 'Nr.', v: a => a.nr }, { l: 'Vertrag', v: a => a.titel }, { l: 'pro Monat', v: a => eur(mv(a)), r: true }], vertr, a => '#/auftraege/' + a.id) +
+    (offen.length ? `<h2>Offene Posten</h2>` + tabelle([{ l: 'Fällig', v: b => dDE(b.snapshot.zahlung.faellig) }, { l: 'Kunde', v: belegKunde }, { l: 'Betrag', v: b => eur(b.snapshot.summen.brutto), r: true }],
+      [...offen].sort((a, b) => a.snapshot.zahlung.faellig.localeCompare(b.snapshot.zahlung.faellig)), b => '#/belege/' + b.id) : '') + `</div></div>`;
   klickbar(el);
 }
 
