@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="de" data-layout="a" data-optik="glasklar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T1 · Verwaltung · bunwichtig Werkstatt</title>
+<meta name="description" content="T1 – Auftrags- und Objektverwaltung für Gebäudereinigung mit Angeboten, Lieferscheinen, Rechnungen und ZUGFeRD-E-Rechnung. Läuft im Browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%231667b0'/%3E%3Ctext x='50' y='68' font-size='48' text-anchor='middle' font-family='Arial' font-weight='700' fill='%23fff'%3ET1%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script>
+/* Darstellung vor dem ersten Zeichnen setzen, damit nichts aufblitzt */
+try{var q=new URLSearchParams(location.search),s=JSON.parse(localStorage.getItem('t1:darstellung')||'{}'),d=document.documentElement;
+  d.dataset.variante='kompakt';
+  d.dataset.layout=/^[abc]$/.test(q.get('layout'))?q.get('layout'):(s.layout||'a');d.dataset.optik=q.get('optik')||s.optik||'glasklar';}catch(e){}
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-start" viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-kunden" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.6c3 0 5 1.6 5.5 4.6"/></symbol>
+  <symbol id="i-objekte" viewBox="0 0 24 24"><path d="M4 21V5.5L12 3v18M12 8.5l8 2.5V21M2.5 21h19M7 8h2M7 12h2M7 16h2M15 14h2M15 17.5h2"/></symbol>
+  <symbol id="i-artikel" viewBox="0 0 24 24"><path d="M12 3 20 7v10l-8 4-8-4V7z M4 7l8 4 8-4 M12 11v10"/></symbol>
+  <symbol id="i-auftraege" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4M8.5 10h7M8.5 13.5h7M8.5 17h4"/></symbol>
+  <symbol id="i-belege" viewBox="0 0 24 24"><path d="M6 2.8h9l4 4V21l-2.3-1.4L14.3 21 12 19.6 9.7 21l-2.4-1.4L5 21V3.8a1 1 0 0 1 1-1z"/><path d="M14.5 3v4h4M8.5 11h7M8.5 14.5h7"/></symbol>
+  <symbol id="i-einstellungen" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.6M12 18.9v2.6M21.5 12h-2.6M5.1 12H2.5M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8M18.7 18.7l-1.8-1.8M7.1 7.1 5.3 5.3"/></symbol>
+  <symbol id="i-daten" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/></symbol>
+</svg>
+<div class="app">
+  <header class="top">
+    <button id="burger" class="burger" aria-label="Menü öffnen"><span></span></button>
+    <a class="logo" href="#/"><i>T1</i><span>Verwaltung<small>Glanzwerk Gebäudeservice</small></span></a>
+    <span class="sp"></span>
+    <span id="lokal" class="badge gelb" hidden title="Änderungen liegen nur in diesem Browser – unter Daten exportieren">Lokal geändert</span>
+    <button id="dp-btn" class="dp-btn" aria-expanded="false" aria-controls="dp"><span class="dp-dot"></span>Darstellung</button>
+    <a class="back" href="./">Varianten</a><a class="back" href="../">Werkstatt</a>
+    <div id="dp" class="dp" hidden></div>
+  </header>
+  <nav class="side" id="nav" aria-label="Hauptnavigation">
+    <div class="h">Stammdaten</div>
+    <a href="#/"><svg><use href="#i-start"/></svg><span>Übersicht</span></a>
+    <a href="#/kunden"><svg><use href="#i-kunden"/></svg><span>Kunden</span></a>
+    <a href="#/objekte"><svg><use href="#i-objekte"/></svg><span>Objekte</span></a>
+    <a href="#/artikel"><svg><use href="#i-artikel"/></svg><span>Artikel</span></a>
+    <div class="h">Vorgänge</div>
+    <a href="#/auftraege"><svg><use href="#i-auftraege"/></svg><span>Aufträge</span></a>
+    <a href="#/belege"><svg><use href="#i-belege"/></svg><span>Belege</span></a>
+    <div class="h">System</div>
+    <a href="#/einstellungen"><svg><use href="#i-einstellungen"/></svg><span>Einstellungen</span></a>
+    <a href="#/daten"><svg><use href="#i-daten"/></svg><span>Daten</span></a>
+  </nav>
+  <main id="view"><p class="mut" style="padding:24px">Daten werden geladen …</p></main>
+</div>
+<div id="toasts" role="status" aria-live="polite"></div>
+<noscript><p style="padding:24px">T1 braucht JavaScript.</p></noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
