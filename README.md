@@ -1,7 +1,7 @@
 # T1 – Auftrags- und Objektverwaltung (Gebäudereinigung)
 
 Nachbau im Stil von Softlink Professional. Läuft ohne Build direkt im Browser (Vanilla JS, ES-Module).
-Live: https://bunwichtig.github.io/dev/t1/
+Live: https://bunwichtig.github.io/t1/ · Repo: https://github.com/bunwichtig/t1
 
 ## Aufbau
 
@@ -50,7 +50,7 @@ Verträge (`art: vertrag`): Positionen mit Menge je Einsatz + Intervall. Monatsr
 
 ## Lokal testen
 ```bash
-python3 -m http.server 8000   # im Ordner dev/, dann http://localhost:8000/t1/
-node t1/tools/seed-belege.js  # Demo-Belege neu erzeugen
-node t1/tools/xml-test.js     # XML aller Demo-Rechnungen nach tools/out/
+python3 -m http.server 8000   # im Repo-Ordner, dann http://localhost:8000/
+node tools/seed-belege.js  # Demo-Belege neu erzeugen
+node tools/xml-test.js     # XML aller Demo-Rechnungen nach tools/out/
 ```
