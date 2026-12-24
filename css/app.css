@@ -96,6 +96,7 @@ main{min-width:0}
 .logo span{display:flex;flex-direction:column;font:650 15px/1.1 var(--fd)}
 .logo small{font:500 11.5px/1.3 var(--f);opacity:.65}
 .top .sp{flex:1}
+.titel{display:none}
 .back{color:inherit;opacity:.7;font-size:13px}.back:hover{opacity:1}
 .burger{display:none;width:38px;height:38px;border:0;background:none;cursor:pointer;position:relative;color:inherit}
 .burger span,.burger span:before,.burger span:after{position:absolute;left:10px;width:18px;height:2px;background:currentColor;border-radius:2px;content:""}
@@ -374,7 +375,7 @@ table.cfg textarea{min-width:220px}
 [data-layout="a"] .side{position:sticky;top:56px;height:calc(100vh - 56px);overflow:auto;padding:10px 10px 24px;border-right:1px solid var(--line)}
 
 /* B · Menüband: Module als Reiter unter der Kopfzeile */
-[data-layout="b"] .app{grid-template-rows:56px auto minmax(0,1fr)}
+[data-layout="b"] .app{grid-template-columns:minmax(0,1fr);grid-template-rows:56px auto minmax(0,1fr)}
 [data-layout="b"] .side{position:sticky;top:56px;z-index:35;display:flex;gap:2px;overflow-x:auto;padding:0 12px;border-bottom:1px solid var(--line)}
 [data-layout="b"][data-optik="minze"] .side{background:var(--bg)}
 [data-layout="b"] .side .h{display:none}
@@ -484,6 +485,11 @@ pre.xml{background:#10161d;color:#dfe6ee;padding:16px;border-radius:var(--r);ove
   .st-plot{margin-left:44px}.st-achse{margin-left:44px;font-size:10px}
   .back,.logo small,#lokal{display:none}
   .top:has(#simulation:not([hidden])) .logo span{display:none}
+  .top.mit-titel .logo span,.top.mit-titel .sp{display:none}
+  .top.mit-titel .titel{display:block;flex:1;min-width:0;font:650 16px/1.2 var(--fd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .top.mit-titel>:not(.titel){flex-shrink:0}
+  /* mit Simulation ist es eng: „Darstellung“ zeigt dann nur den Farbkreis */
+  .top.mit-titel:has(#simulation:not([hidden])) .dp-btn{font-size:0;gap:0}
   .dp-lay{grid-template-columns:1fr}.dp-opt{grid-template-columns:repeat(2,1fr)}
   .savebar{left:12px;right:12px;justify-content:flex-end}
   .doc{padding:22px 16px;min-height:0}.paper{padding:8px}.d-head{flex-direction:column;gap:6px}.d-abs{text-align:left}

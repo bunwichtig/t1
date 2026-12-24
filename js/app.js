@@ -38,8 +38,16 @@ function route() {
   } catch (e) { console.error(e); el.innerHTML = `<div class="msg err">Fehler: ${e.message}</div>`; }
   main.scrollTop = 0; window.scrollTo(0, 0);
   $('#lokal').hidden = !lokal.size || !!simulation; $('#simulation').hidden = !simulation;
+  titelLeiste();
 }
 
+/** Am Handy rückt die Überschrift in die Kopfzeile, sobald sie aus dem Bild gescrollt ist */
+function titelLeiste() {
+  const h = $('#view h1'), top = $('.top'), weg = !!h && h.getBoundingClientRect().bottom <= top.getBoundingClientRect().bottom + 4;
+  if (weg) $('#titel').textContent = location.hash.replace(/^#\/?/, '') ? h.textContent : 'Übersicht';
+  top.classList.toggle('mit-titel', weg);
+}
+window.addEventListener('scroll', titelLeiste, { passive: true, capture: true });
 window.addEventListener('beforeunload', e => { if (V.state.dirty) { e.preventDefault(); e.returnValue = ''; } });
 document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 's') { const b = $('#save'); if (b) { e.preventDefault(); b.click(); } } });
 umschalter($('#dp-btn'), $('#dp'));
