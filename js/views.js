@@ -81,7 +81,7 @@ function register(root) {
     const b = e.target.closest('[data-reg]'); if (!b) return;
     const i = Number(b.dataset.reg); setze(i); klick = Date.now();
     secs[i][0].scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-    b.scrollIntoView({ block: 'nearest', inline: 'center' });
+    nav.scrollTo({ left: b.offsetLeft - nav.offsetLeft - (nav.clientWidth - b.offsetWidth) / 2 }); // nur quer, sonst bricht der Sprung zum Abschnitt ab
   });
   const spy = () => {
     if (Date.now() - klick < 900 || !nav.isConnected) return;

@@ -54,7 +54,7 @@
 
 /* Minze: frisch, hellgrün, luftig */
 [data-optik="minze"]{--bg:#eef6f1;--well:#f4faf6;--ink:#12291e;--mut:#567365;--line:#d6e8dd;--line-2:#a9cdb8;--acc:#21885b;--acc-soft:#ddf2e6;--acc-ink:#176a46;
-  --nav-bg:transparent;--nav-act:#12291e;--nav-act-ink:#eef6f1;--nav-hover:#e0efe6;--nav-ink:#12291e;--nav-mut:#7c9a8b;--top-bg:transparent;
+  --nav-bg:transparent;--nav-act:#12291e;--nav-act-ink:#eef6f1;--nav-hover:#e0efe6;--nav-ink:#12291e;--nav-mut:#7c9a8b;--top-bg:var(--bg);
   --f:'DM Sans',system-ui,sans-serif;--r:18px;--r-s:11px;--r-b:11px;--h1:30px;--shadow:0 1px 0 rgba(18,41,30,.04)}
 
 /* Formular: gedruckter Vordruck – Linien statt Flächen, Rotstift-Akzent */
@@ -501,18 +501,27 @@ pre.xml{background:#10161d;color:#dfe6ee;padding:16px;border-radius:var(--r);ove
   [data-layout="c"] .page{border-radius:var(--r);min-height:0}
   [data-layout="c"] .savebar{bottom:84px}
 }
-/* Schiene am PC: Arbeitsfläche beginnt auf Höhe von „Übersicht“ und steht fest, gescrollt wird nur in ihr.
+/* Schiene: Arbeitsfläche steht fest unter der Kopfzeile, gescrollt wird nur in ihr.
    --stick gleicht den oberen Innenabstand der .page (28px) aus, damit Registerkarten bündig an der Oberkante kleben */
-@media screen and (min-width:821px){
+@media screen{
   [data-layout="c"]{--stick:-28px;--flaeche:calc(100vh - 56px)}
   @supports (height:100dvh){[data-layout="c"]{--flaeche:calc(100dvh - 56px)}}
+  [data-layout="c"] .page{height:100%;min-height:0;overflow-y:auto;scrollbar-width:thin}
+  [data-layout="c"] :is(.frm .sec,.blk,[data-tab]){scroll-margin-top:64px}
+}
+/* Handy: Kopfzeile, Fläche und Leiste unten teilen sich genau die Bildschirmhöhe */
+@media screen and (max-width:820px){
+  [data-layout="c"] .app{height:calc(var(--flaeche) + 56px);min-height:0;grid-template-rows:56px minmax(0,1fr) auto}
+  [data-layout="c"] main{grid-row:2;padding:0 8px 8px}
+  [data-layout="c"] .side{position:static;z-index:auto;grid-row:3;min-width:0}
+}
+/* PC: Fläche beginnt auf Höhe von „Übersicht“ */
+@media screen and (min-width:821px){
   [data-layout="c"] .side{height:var(--flaeche);overflow-y:auto;scrollbar-width:none}
   [data-layout="c"] .side a,[data-layout="c"] .side .h{flex-shrink:0}
   [data-layout="c"] main{height:var(--flaeche);padding-top:8px}
-  [data-layout="c"] .page{height:100%;min-height:0;overflow-y:auto;scrollbar-width:thin}
   [data-layout="c"] .neben{max-height:calc(var(--flaeche) - 56px)}
   [data-layout="c"] .side-card{top:-8px}
-  [data-layout="c"] :is(.frm .sec,.blk,[data-tab]){scroll-margin-top:64px}
   [data-layout="c"] .savebar{right:44px;bottom:34px}
   [data-layout="c"] .page:has(.neben) .savebar{right:calc(var(--neben) + 74px)}
 }
