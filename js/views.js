@@ -8,6 +8,7 @@ import { kontext, kundenName, ausAuftrag, leererBeleg, kopiereBeleg, festschreib
 import { berechne } from './calc.js';
 import { erzeugeXML, PROFILE } from './zugferd.js';
 import { formatNummer, naechsteNummer } from './nummern.js';
+import { monatswert, laufendeVertraege, offeneRechnungen, statistikFenster } from './statistik.js';
 
 export const state = { dirty: false };
 const go = h => { if (location.hash === h) window.dispatchEvent(new HashChangeEvent('hashchange')); else location.hash = h; };
@@ -101,21 +102,19 @@ function speicherLeiste(el, onSave, extra = '') {
 
 // =============================== Übersicht ===============================
 export function dashboard(el) {
-  const re = db.belege.filter(b => b.art === 'RE' && b.status === 'gebucht');
-  const offen = re.filter(b => !b.bezahlt);
+  const offen = offeneRechnungen(db);
   const ueber = offen.filter(b => b.snapshot.zahlung.faellig < today());
   const summeOffen = offen.reduce((s, b) => s + b.snapshot.summen.brutto, 0);
-  const vertr = db.auftraege.filter(a => a.art === 'vertrag' && a.statusId === 'aktiv');
-  const mv = a => a.positionen.filter(p => p.typ === 'artikel' && (p.flag || 'normal') === 'normal')
-    .reduce((t, p) => t + p.menge * (byId(db.config.intervalle, p.intervallId)?.proMonat || 1) * p.preis * (1 - (p.rabatt || 0) / 100), 0);
+  const vertr = laufendeVertraege(db), mv = a => monatswert(a, db.config);
   const vol = vertr.reduce((s, a) => s + mv(a), 0);
   const entw = db.belege.filter(b => b.status === 'entwurf');
   const h = new Date().getHours(), gruss = h < 11 ? 'Guten Morgen' : h < 18 ? 'Guten Tag' : 'Guten Abend';
-  const kach = (z, l, href, icon) => `<a class="tile" href="${href}"><b>${z}</b><span><svg><use href="#i-${icon}"/></svg>${l}</span></a>`;
+  const kachel = (z, l, icon) => `<b>${z}</b><span><svg><use href="#i-${icon}"/></svg>${l}</span>`;
+  const kach = (z, l, href, icon) => `<a class="tile" href="${href}">${kachel(z, l, icon)}</a>`;
   el.innerHTML = `<div class="hello"><section class="hero"><svg class="welle" viewBox="0 0 340 220"><path d="M0 120c40-30 80-30 120 0s80 30 120 0 80-30 120 0M0 160c40-30 80-30 120 0s80 30 120 0 80-30 120 0M0 80c40-30 80-30 120 0s80 30 120 0 80-30 120 0"/></svg>
       <div><h1>${gruss}.</h1><p>${esc(db.config.firma.name)} · ${new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</p></div>
-      <div class="gross">${eur(vol)}<small>Vertragsvolumen pro Monat (netto) aus ${vertr.length} laufenden Verträgen</small></div></section>
-    <div class="tiles">${kach(eur(summeOffen), `${offen.length} offene Rechnungen${ueber.length ? `, ${ueber.length} überfällig` : ''}`, '#/belege?art=RE', 'belege')}
+      <button type="button" class="gross" data-stat="monate" aria-haspopup="dialog">${eur(vol)}<small>Vertragsvolumen pro Monat (netto) aus ${vertr.length} laufenden Verträgen</small><span class="mehr">Statistiken ansehen</span></button></section>
+    <div class="tiles"><button type="button" class="tile" data-stat="offen" aria-haspopup="dialog">${kachel(eur(summeOffen), `${offen.length} offene Rechnungen${ueber.length ? `, ${ueber.length} überfällig` : ''}`, 'belege')}</button>
       ${kach(entw.length, 'Entwürfe warten aufs Festschreiben', '#/belege', 'auftraege')}
       ${kach(db.kunden.filter(k => k.status === 'aktiv').length, `aktive Kunden mit ${db.objekte.length} Objekten`, '#/kunden', 'kunden')}
       ${kach(db.artikel.length, 'Artikel und Leistungen', '#/artikel', 'artikel')}</div></div>
@@ -125,8 +124,9 @@ export function dashboard(el) {
       [...db.belege].sort((a, b) => (b.datum + b.erstellt).localeCompare(a.datum + a.erstellt)).slice(0, 8), b => '#/belege/' + b.id) +
     `</div><div><h2>Laufende Verträge</h2>` + tabelle([{ l: 'Nr.', v: a => a.nr }, { l: 'Vertrag', v: a => a.titel }, { l: 'pro Monat', v: a => eur(mv(a)), r: true }], vertr, a => '#/auftraege/' + a.id) +
     (offen.length ? `<h2>Offene Posten</h2>` + tabelle([{ l: 'Fällig', v: b => dDE(b.snapshot.zahlung.faellig) }, { l: 'Kunde', v: belegKunde }, { l: 'Betrag', v: b => eur(b.snapshot.summen.brutto), r: true }],
-      [...offen].sort((a, b) => a.snapshot.zahlung.faellig.localeCompare(b.snapshot.zahlung.faellig)), b => '#/belege/' + b.id) : '') + `</div></div>`;
+      offen, b => '#/belege/' + b.id) : '') + `</div></div>`;
   klickbar(el);
+  $$('[data-stat]', el).forEach(b => b.onclick = () => statistikFenster(el, db, b.dataset.stat));
 }
 
 // =============================== Kunden ===============================

@@ -16,6 +16,7 @@ Live: https://bunwichtig.github.io/t1/ · Repo: https://github.com/bunwichtig/t1
 | `js/beleg.js` | Belege anlegen, kopieren, festschreiben (Snapshot) |
 | `js/zugferd.js` | ZUGFeRD-XML (EN 16931 / Extended), kommentiert mit BT-Nummern |
 | `js/positionen.js`, `js/views.js`, `js/ui.js` | Positionseditor, Seiten, Bausteine |
+| `js/statistik.js` | Statistikfenster der Übersicht (Umsatz, offene Rechnungen, Verträge) |
 | `data/*.json` | Festdaten (config, kunden, objekte, artikel, auftraege, belege) |
 | `sql/schema.sql` | Entwurf MySQL/MariaDB-Schema |
 | `tools/` | Seed-Skript, XML-Export, Validator |
