@@ -13,7 +13,9 @@ CREATE TABLE cfg_liste (            -- z. B. liste='objektarten', schluessel='bu
 
 CREATE TABLE firma (id TINYINT PRIMARY KEY DEFAULT 1, daten JSON NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE zaehler (               -- Nummernkreise: schluessel 'RE|2026'
+-- Nummernkreise: schluessel 'RE|2026'. Nur server/festschreiben.js zählt hoch. Beim Speichern der Einstellungen nie
+-- mitschreiben, sonst setzt ein alter Stand aus dem Browser den Zähler zurück.
+CREATE TABLE zaehler (
   schluessel VARCHAR(40) PRIMARY KEY,
   stand      INT NOT NULL DEFAULT 0
 ) ENGINE=InnoDB;
@@ -33,7 +35,7 @@ CREATE TABLE kunde (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE ansprechpartner (
-  id VARCHAR(32) PRIMARY KEY, kunde_id VARCHAR(32) NOT NULL,
+  id VARCHAR(32) PRIMARY KEY, kunde_id VARCHAR(32) NOT NULL, sortierung INT NOT NULL DEFAULT 0,
   anrede_id VARCHAR(40), vorname VARCHAR(100), nachname VARCHAR(100), funktion_id VARCHAR(40), abteilung VARCHAR(100),
   telefon VARCHAR(50), mobil VARCHAR(50), email VARCHAR(200), geburtstag DATE, haupt BOOLEAN NOT NULL DEFAULT FALSE,
   FOREIGN KEY (kunde_id) REFERENCES kunde(id) ON DELETE CASCADE
@@ -75,7 +77,7 @@ CREATE TABLE auftrag (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE beleg (
-  id VARCHAR(32) PRIMARY KEY, art VARCHAR(5) NOT NULL, nr VARCHAR(40) UNIQUE,      -- nr NULL solange Entwurf
+  id VARCHAR(32) PRIMARY KEY, art VARCHAR(5) NOT NULL, nr VARCHAR(40) UNIQUE,      -- nr NULL solange Entwurf; UNIQUE verhindert doppelte Nummern
   status ENUM('entwurf','gebucht','storniert') NOT NULL DEFAULT 'entwurf',
   datum DATE NOT NULL, auftrag_id VARCHAR(32), objekt_id VARCHAR(32), kunde_id VARCHAR(32),
   titel VARCHAR(200), bestellnr VARCHAR(50), leistung_von DATE, leistung_bis DATE,
@@ -84,11 +86,13 @@ CREATE TABLE beleg (
   snapshot JSON,                     -- beim Festschreiben eingefroren (Adressen, Firma, Summen) – GoBD
   netto DECIMAL(12,2), steuer DECIMAL(12,2), brutto DECIMAL(12,2),  -- aus snapshot, für Auswertungen
   erstellt DATETIME, gebucht DATETIME, geaendert DATETIME,
+  version INT NOT NULL DEFAULT 1,    -- bei jedem Speichern +1; so wird kein veralteter Entwurf festgeschrieben
+  CHECK ((status = 'entwurf') = (nr IS NULL)),  -- Entwurf ohne Nummer, alles andere mit Nummer
   FOREIGN KEY (auftrag_id) REFERENCES auftrag(id), FOREIGN KEY (objekt_id) REFERENCES objekt(id), FOREIGN KEY (kunde_id) REFERENCES kunde(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Positionen für Aufträge UND Belege (genau eine der beiden FK gesetzt)
-CREATE TABLE position (
+CREATE TABLE `position` (  -- in Backticks, weil MySQL eine Funktion POSITION() kennt
   id VARCHAR(32) PRIMARY KEY, auftrag_id VARCHAR(32), beleg_id VARCHAR(32), sortierung INT NOT NULL,
   typ ENUM('artikel','text','titel','zwischensumme') NOT NULL,
   artikel_id VARCHAR(32), nr VARCHAR(30), bezeichnung VARCHAR(500), langtext TEXT,

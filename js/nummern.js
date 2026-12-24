@@ -69,6 +69,17 @@ export function formatNummer(schema, ctx) {
   return out + schema.slice(last);
 }
 
+/** Warnungen zu einem Nummernschema, das früher oder später doppelte Nummern erzeugt. */
+export function pruefeSchema(art, belegarten) {
+  const s = art.schema || '', w = [];
+  if (!/\{N(:\d+)?\}/.test(s)) w.push('Die laufende Nummer {N} fehlt, jede Nummer käme doppelt vor.');
+  if (art.reset !== 'nie' && !/\{JJ(JJ)?\}/.test(s)) w.push('Der Zähler beginnt jedes Jahr neu, aber das Jahr {JJ} fehlt. Ab dem zweiten Jahr kämen Nummern doppelt vor.');
+  const fest = a => (a.schema || '').replaceAll('{P}', a.praefix || '');
+  const gleich = belegarten.find(a => a !== art && fest(a) === fest(art));
+  if (gleich) w.push(`Gleiches Präfix und Schema wie „${gleich.name}“, die Nummern würden sich überschneiden.`);
+  return w;
+}
+
 /** Liefert die nächste Nummer (ohne zu speichern). */
 export function naechsteNummer(cfg, artId, ctx) {
   const art = cfg.belegarten.find(a => a.id === artId);
