@@ -3,6 +3,7 @@ import { init, lokal, simulation, bestandsAdapter } from './store.js';
 import * as V from './views.js';
 import { $, $$, leereTabellen } from './ui.js';
 import { lesen, anwenden, umschalter } from './darstellung.js';
+import { aktuellHalten } from './aktuell.js';
 
 anwenden(lesen());
 
@@ -45,4 +46,4 @@ umschalter($('#dp-btn'), $('#dp'));
 $('#burger').onclick = () => document.body.classList.toggle('menu');
 
 // Erst nach dem Laden auf Seitenwechsel hören, vorher fehlen die Daten
-bestandsAdapter().then(init).then(() => { window.addEventListener('hashchange', route); route(); }).catch(e => { $('#view').innerHTML = `<div class="msg err">Daten konnten nicht geladen werden: ${e.message}</div>`; });
+bestandsAdapter().then(init).then(() => { window.addEventListener('hashchange', route); route(); aktuellHalten(() => !V.state.dirty && !document.querySelector('dialog[open]')); }).catch(e => { $('#view').innerHTML = `<div class="msg err">Daten konnten nicht geladen werden: ${e.message}</div>`; });

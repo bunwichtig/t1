@@ -9,6 +9,7 @@ Live: https://bunwichtig.github.io/t1/ · Repo: https://github.com/bunwichtig/t1
 |---|---|
 | `index.html`, `css/app.css` | Oberfläche, Druck-Layout A4 |
 | `js/app.js` | Start, Hash-Router (`#/kunden/k1`) |
+| `js/aktuell.js` | Prüft beim Start auf eine neue Version und lädt dann einmal neu |
 | `js/store.js` | Datenhaltung: JSON + localStorage, Adapter für spätere REST/MySQL-API |
 | `js/schema.js` | Felddefinitionen aller Formulare und Konfigurationslisten |
 | `js/calc.js` | Rechenkern (Positionen, Steuer, Zahlungsbedingungen) |
