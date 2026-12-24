@@ -1,6 +1,6 @@
 [
   {
-    "id": "o1", "nr": "OB-0001", "kundeId": "k1", "bezeichnung": "Bürohaus Speicherstadt, 3.–5. OG", "objektartId": "buero", "filialeId": "HH", "status": "aktiv",
+    "id": "o1", "nr": "OB-0001", "kundeId": "k1", "bezeichnung": "Bürohaus Speicherstadt, 3.–5. OG", "gruppeId": "gewerbe", "objektartId": "buero", "filialeId": "HH", "status": "aktiv",
     "flaeche": 1850, "zugang": "Transponder 4711 beim Pförtner, Alarm 18:00 scharf", "notizen": "",
     "objektadresse": { "name": "Bürohaus Speicherstadt", "zusatz": "Eingang B", "strasse": "Kehrwieder 4", "plz": "20457", "ort": "Hamburg", "land": "DE" },
     "rechnungsadresse": { "abweichend": false, "name": "", "zusatz": "", "strasse": "", "plz": "", "ort": "", "land": "DE" },
@@ -10,7 +10,7 @@
     "kontakte": [{ "id": "ko11", "datum": "2026-12-15", "art": "anruf", "notiz": "Glasreinigung ab Januar auf festen Termin gelegt", "wieder": "" }]
   },
   {
-    "id": "o2", "nr": "OB-0002", "kundeId": "k1", "bezeichnung": "Wohnanlage Lindenhof, Haus 1–3", "objektartId": "wohnanlage", "filialeId": "HH", "status": "aktiv",
+    "id": "o2", "nr": "OB-0002", "kundeId": "k1", "bezeichnung": "Wohnanlage Lindenhof, Haus 1–3", "gruppeId": "wohnen", "objektartId": "wohnanlage", "filialeId": "HH", "status": "aktiv",
     "flaeche": 640, "zugang": "Schlüsseltresor am Haus 1, Code beim Objektleiter", "notizen": "Eigentümergemeinschaft – Rechnung an WEG, Versand über Verwaltung.",
     "objektadresse": { "name": "WEG Lindenhof", "zusatz": "", "strasse": "Lindenallee 10–14", "plz": "22045", "ort": "Hamburg", "land": "DE" },
     "rechnungsadresse": { "abweichend": true, "name": "WEG Lindenhof", "zusatz": "c/o Hanse Immobilienverwaltung GmbH", "strasse": "Am Sandtorkai 40", "plz": "20457", "ort": "Hamburg", "land": "DE" },
@@ -20,7 +20,7 @@
     "kontakte": [{ "id": "ko21", "datum": "2026-12-18", "art": "mail", "notiz": "Räumplan an die Verwaltung geschickt, Antwort steht aus", "wieder": "2027-01-05" }]
   },
   {
-    "id": "o3", "nr": "OB-0003", "kundeId": "k2", "bezeichnung": "Zahnarztpraxis Dr. Lehmann", "objektartId": "praxis", "filialeId": "SN", "status": "aktiv",
+    "id": "o3", "nr": "OB-0003", "kundeId": "k2", "bezeichnung": "Zahnarztpraxis Dr. Lehmann", "gruppeId": "gewerbe", "objektartId": "praxis", "filialeId": "SN", "status": "aktiv",
     "flaeche": 210, "zugang": "Schlüssel Nr. 3 am Empfang", "notizen": "Hygieneplan beachten (Behandlungsräume nur mit Flächendesinfektion).",
     "objektadresse": { "name": "Zahnarztpraxis Dr. Lehmann", "zusatz": "1. OG", "strasse": "Mecklenburgstraße 8", "plz": "19053", "ort": "Schwerin", "land": "DE" },
     "rechnungsadresse": { "abweichend": false, "name": "", "zusatz": "", "strasse": "", "plz": "", "ort": "", "land": "DE" },
@@ -30,7 +30,7 @@
     "kontakte": [{ "id": "ko31", "datum": "2026-12-10", "art": "besuch", "notiz": "Angebot besprochen, Hygieneplan gezeigt", "wieder": "" }]
   },
   {
-    "id": "o4", "nr": "OB-0004", "kundeId": "k3", "bezeichnung": "Grundschule am See – Glasflächen", "objektartId": "schule", "filialeId": "SN", "status": "aktiv",
+    "id": "o4", "nr": "OB-0004", "kundeId": "k3", "bezeichnung": "Grundschule am See – Glasflächen", "gruppeId": "bildung", "objektartId": "schule", "filialeId": "SN", "status": "aktiv",
     "flaeche": 980, "zugang": "Hausmeister Herr Lenz, Mo–Fr 7–15 Uhr", "notizen": "Glasreinigung nur in den Ferien.",
     "objektadresse": { "name": "Grundschule am See", "zusatz": "", "strasse": "Uferweg 1", "plz": "19061", "ort": "Schwerin", "land": "DE" },
     "rechnungsadresse": { "abweichend": true, "name": "Landeshauptstadt Schwerin", "zusatz": "Fachdienst Schulen – Rechnungseingang", "strasse": "Postfach 11 10 42", "plz": "19010", "ort": "Schwerin", "land": "DE" },
@@ -40,7 +40,7 @@
     "kontakte": []
   },
   {
-    "id": "o5", "nr": "OB-0005", "kundeId": "k4", "bezeichnung": "Einfamilienhaus Petersen", "objektartId": "privat", "filialeId": "SN", "status": "aktiv",
+    "id": "o5", "nr": "OB-0005", "kundeId": "k4", "bezeichnung": "Einfamilienhaus Petersen", "gruppeId": "wohnen", "objektartId": "privat", "filialeId": "SN", "status": "aktiv",
     "flaeche": 140, "zugang": "", "notizen": "",
     "objektadresse": { "name": "Familie Petersen", "zusatz": "", "strasse": "Seeweg 3", "plz": "19069", "ort": "Pinnow", "land": "DE" },
     "rechnungsadresse": { "abweichend": false, "name": "", "zusatz": "", "strasse": "", "plz": "", "ort": "", "land": "DE" },
@@ -50,7 +50,7 @@
     "kontakte": [{ "id": "ko51", "datum": "2026-12-18", "art": "anruf", "notiz": "Fensterputz Frühjahr, meldet sich im März", "wieder": "2027-03-01" }]
   },
   {
-    "id": "o6", "nr": "OB-0006", "kundeId": "k5", "bezeichnung": "Logistikhalle Wismar (Sub für Nordclean)", "objektartId": "industrie", "filialeId": "SN", "status": "aktiv",
+    "id": "o6", "nr": "OB-0006", "kundeId": "k5", "bezeichnung": "Logistikhalle Wismar (Sub für Nordclean)", "gruppeId": "industrie", "objektartId": "industrie", "filialeId": "SN", "status": "aktiv",
     "flaeche": 4200, "zugang": "Tor 3, Anmeldung Pforte", "notizen": "Nordclean ist selbst Gebäudereiniger → § 13b Abs. 2 Nr. 8 UStG.",
     "objektadresse": { "name": "Hallenkomplex Hafen Wismar", "zusatz": "Halle 2", "strasse": "Am Seehafen 5", "plz": "23966", "ort": "Wismar", "land": "DE" },
     "rechnungsadresse": { "abweichend": false, "name": "", "zusatz": "", "strasse": "", "plz": "", "ort": "", "land": "DE" },

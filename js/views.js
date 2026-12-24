@@ -141,12 +141,37 @@ export function dashboard(el) {
 }
 
 // =============================== Kunden ===============================
-export function kundenListe(el) {
-  el.innerHTML = kopf('Kunden', `${db.kunden.length} Einträge`, `${suche()}<a class="btn" href="#/kunden/neu">+ Kunde</a>`) +
-    tabelle([{ l: 'Nr.', v: k => k.nr }, { l: 'Name', v: k => kundenName(k) }, { l: 'Ort', v: k => `${k.plz} ${k.ort}` }, { l: 'Gruppe', v: k => nameOf(db.config.kundengruppen, k.gruppeId) },
-      { l: 'Ansprechp.', v: k => (k.ansprechpartner || []).length, r: true }, { l: 'Objekte', v: k => db.objekte.filter(o => o.kundeId === k.id).length, r: true },
-      { l: 'Status', v: k => k.status === 'gesperrt' ? badge('gesperrt', 'rot') : badge('aktiv', 'gruen'), html: true }], db.kunden, k => '#/kunden/' + k.id);
+/** Auswahlfeld über einer Liste; f = aktuelle Werte aus der Adresse */
+const filterWahl = (f, k, l, opts) => `<label>${l} <select data-f="${k}">${opts.map(([w, t]) => `<option value="${esc(w)}"${w === f[k] ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
+/** Adresse einer Liste mit ihren gesetzten Filtern */
+const filterAdresse = (pfad, f) => { const p = new URLSearchParams(Object.entries(f).filter(([, w]) => w)).toString(); return pfad + (p ? '?' + p : ''); };
+/** Liste in Abschnitte teilen. [, werte, ohne]: werte(x) nennt die Überschriften, unter denen x steht, ohne die für alles Übrige */
+function gruppiert(liste, [, werte, ohne], tab) {
+  const gruppen = new Map();
+  liste.forEach(x => { const w = werte(x).filter(Boolean); (w.length ? w : ['']).forEach(n => { if (!gruppen.has(n)) gruppen.set(n, []); gruppen.get(n).push(x); }); });
+  return [...gruppen].sort(([a], [b]) => !a - !b || a.localeCompare(b, 'de')).map(([n, l]) => `<section class="grp"><h2>${esc(n || ohne)} <small class="mut">${l.length}</small></h2>${tab(l)}</section>`).join('');
+}
+function filterAktiv(el, adresse) {
+  $$('[data-f]', el).forEach(s => s.onchange = () => go(adresse({ [s.dataset.f]: s.value })));
   filterbar(el); klickbar(el);
+  $('.q', el).addEventListener('input', () => $$('.grp', el).forEach(g => g.hidden = !$('tbody tr', g)));
+}
+const eintraege = (n, von) => n === von ? `${n} Einträge` : `${n} von ${von} Einträgen`;
+const listenWahl = l => [['', 'Alle'], ...l.map(x => [x.id, x.name])];
+
+const KUNDEN_GRUPPIERUNG = { gruppe: ['Kundengruppe', k => [nameOf(db.config.kundengruppen, k.gruppeId)], 'Ohne Kundengruppe'], ort: ['Ort', k => [k.ort], 'Ohne Ort'] };
+/** Kundenliste. Filter und Gruppierung stehen wie bei den Objekten in der Adresse. */
+export function kundenListe(el, _, q) {
+  const f = { gruppe: q.get('gruppe') || '', nach: KUNDEN_GRUPPIERUNG[q.get('nach')] ? q.get('nach') : '' }, adresse = x => filterAdresse('#/kunden', { ...f, ...x });
+  const liste = db.kunden.filter(k => !f.gruppe || k.gruppeId === f.gruppe);
+  const tab = l => tabelle([{ l: 'Nr.', v: k => k.nr }, { l: 'Name', v: k => kundenName(k) }, { l: 'Ort', v: k => `${k.plz} ${k.ort}` }, { l: 'Gruppe', v: k => nameOf(db.config.kundengruppen, k.gruppeId) },
+    { l: 'Ansprechp.', v: k => (k.ansprechpartner || []).length, r: true }, { l: 'Objekte', v: k => db.objekte.filter(o => o.kundeId === k.id).length, r: true },
+    { l: 'Status', v: k => k.status === 'gesperrt' ? badge('gesperrt', 'rot') : badge('aktiv', 'gruen'), html: true }], l, k => '#/kunden/' + k.id);
+  el.innerHTML = kopf('Kunden', eintraege(liste.length, db.kunden.length), `${suche()}<a class="btn" href="#/kunden/neu">+ Kunde</a>`) +
+    `<div class="filter">${filterWahl(f, 'gruppe', 'Kundengruppe', listenWahl(db.config.kundengruppen))}
+      ${filterWahl(f, 'nach', 'Gruppieren nach', [['', 'Nicht gruppieren'], ...Object.entries(KUNDEN_GRUPPIERUNG).map(([k, [n]]) => [k, n])])}
+      ${f.gruppe ? `<a href="${esc(adresse({ gruppe: '' }))}">Filter aufheben</a>` : ''}</div>` + (f.nach && liste.length ? gruppiert(liste, KUNDEN_GRUPPIERUNG[f.nach], tab) : tab(liste));
+  filterAktiv(el, adresse);
 }
 
 export function kundeDetail(el, [id]) {
@@ -197,6 +222,7 @@ const gruppenNamen = o => (o.leistungsgruppen || []).map(id => nameOf(db.config.
 const alleMarker = () => [...new Set(db.objekte.flatMap(o => o.marker || []))].sort((a, b) => a.localeCompare(b, 'de'));
 const letzterKontakt = o => [...(o.kontakte || [])].sort((a, b) => (b.datum || '').localeCompare(a.datum || ''))[0];
 const GRUPPIERUNG = {
+  gruppe: ['Objektgruppe', o => [nameOf(db.config.objektgruppen, o.gruppeId)], 'Ohne Objektgruppe'],
   leistung: ['Leistungsgruppe', gruppenNamen, 'Ohne Leistungsgruppe'], marker: ['Marker', o => o.marker || [], 'Ohne Marker'],
   kunde: ['Kunde', o => [kundenName(byId(db.kunden, o.kundeId))], 'Ohne Kunde'], art: ['Objektart', o => [nameOf(db.config.objektarten, o.objektartId)], 'Ohne Objektart'],
   filiale: ['Filiale', o => [nameOf(db.config.filialen, o.filialeId)], 'Ohne Filiale']
@@ -204,31 +230,23 @@ const GRUPPIERUNG = {
 
 /** Objektliste. Filter und Gruppierung stehen in der Adresse und lassen sich so als Lesezeichen merken. */
 export function objekteListe(el, _, q) {
-  const f = { gruppe: q.get('gruppe') || '', marker: q.get('marker') || '', nach: GRUPPIERUNG[q.get('nach')] ? q.get('nach') : '' };
-  const adresse = x => { const p = new URLSearchParams(Object.entries({ ...f, ...x }).filter(([, w]) => w)).toString(); return '#/objekte' + (p ? '?' + p : ''); };
-  const liste = db.objekte.filter(o => (!f.gruppe || o.leistungsgruppen?.includes(f.gruppe)) && (!f.marker || o.marker?.includes(f.marker)));
-  const wahl = (k, l, opts) => `<label>${l} <select data-f="${k}">${opts.map(([w, t]) => `<option value="${esc(w)}"${w === f[k] ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
+  const f = { objektgruppe: q.get('objektgruppe') || '', gruppe: q.get('gruppe') || '', marker: q.get('marker') || '', nach: GRUPPIERUNG[q.get('nach')] ? q.get('nach') : '' };
+  const adresse = x => filterAdresse('#/objekte', { ...f, ...x });
+  const liste = db.objekte.filter(o => (!f.objektgruppe || o.gruppeId === f.objektgruppe) && (!f.gruppe || o.leistungsgruppen?.includes(f.gruppe)) && (!f.marker || o.marker?.includes(f.marker)));
   const spalten = [{ l: 'Nr.', v: o => o.nr },
     { l: 'Bezeichnung', v: o => `${esc(o.bezeichnung)}${o.marker?.length ? `<div class="mks">${o.marker.map(m => `<a class="mk" href="${esc(adresse({ marker: m }))}">${esc(m)}</a>`).join('')}</div>` : ''}`, html: true },
-    { l: 'Kunde', v: o => kundenName(byId(db.kunden, o.kundeId)) }, { l: 'Leistungsgruppen', v: o => gruppenNamen(o).join(', ') },
+    { l: 'Kunde', v: o => kundenName(byId(db.kunden, o.kundeId)) }, { l: 'Objektgruppe', v: o => nameOf(db.config.objektgruppen, o.gruppeId) }, { l: 'Leistungsgruppen', v: o => gruppenNamen(o).join(', ') },
     { l: 'Ort', v: o => o.objektadresse.ort },
     { l: 'Letzter Kontakt', v: o => { const k = letzterKontakt(o); return k ? `${dDE(k.datum)} ${nameOf(db.config.kontaktarten, k.art)}` : ''; } },
     { l: 'Aufträge', v: o => db.auftraege.filter(a => a.objektId === o.id).length, r: true }];
   const tab = l => tabelle(spalten, l, o => '#/objekte/' + o.id);
-  let inhalt = tab(liste);
-  if (f.nach && liste.length) {
-    const [, werte, ohne] = GRUPPIERUNG[f.nach], gruppen = new Map();
-    liste.forEach(o => { const w = werte(o).filter(Boolean); (w.length ? w : ['']).forEach(x => gruppen.set(x, [...(gruppen.get(x) || []), o])); });
-    inhalt = [...gruppen].sort(([a], [b]) => !a - !b || a.localeCompare(b, 'de')).map(([n, l]) => `<section class="grp"><h2>${esc(n || ohne)} <small class="mut">${l.length}</small></h2>${tab(l)}</section>`).join('');
-  }
-  el.innerHTML = kopf('Objekte', liste.length === db.objekte.length ? `${liste.length} Einträge` : `${liste.length} von ${db.objekte.length} Einträgen`, `${suche()}<a class="btn" href="#/objekte/neu">+ Objekt</a>`) +
-    `<div class="filter">${wahl('gruppe', 'Leistungsgruppe', [['', 'Alle'], ...leistungsgruppen().map(g => [g.id, g.name])])}
-      ${wahl('marker', 'Marker', [['', 'Alle'], ...[...new Set([...alleMarker(), ...(f.marker ? [f.marker] : [])])].map(m => [m, m])])}
-      ${wahl('nach', 'Gruppieren nach', [['', 'Nicht gruppieren'], ...Object.entries(GRUPPIERUNG).map(([k, [n]]) => [k, n])])}
-      ${f.gruppe || f.marker ? `<a href="${esc(adresse({ gruppe: '', marker: '' }))}">Filter aufheben</a>` : ''}</div>` + inhalt;
-  $$('[data-f]', el).forEach(s => s.onchange = () => go(adresse({ [s.dataset.f]: s.value })));
-  filterbar(el); klickbar(el);
-  $('.q', el).addEventListener('input', () => $$('.grp', el).forEach(g => g.hidden = !$('tbody tr', g)));
+  el.innerHTML = kopf('Objekte', eintraege(liste.length, db.objekte.length), `${suche()}<a class="btn" href="#/objekte/neu">+ Objekt</a>`) +
+    `<div class="filter">${filterWahl(f, 'objektgruppe', 'Objektgruppe', listenWahl(db.config.objektgruppen))}
+      ${filterWahl(f, 'gruppe', 'Leistungsgruppe', listenWahl(leistungsgruppen()))}
+      ${filterWahl(f, 'marker', 'Marker', [['', 'Alle'], ...[...new Set([...alleMarker(), ...(f.marker ? [f.marker] : [])])].map(m => [m, m])])}
+      ${filterWahl(f, 'nach', 'Gruppieren nach', [['', 'Nicht gruppieren'], ...Object.entries(GRUPPIERUNG).map(([k, [n]]) => [k, n])])}
+      ${f.objektgruppe || f.gruppe || f.marker ? `<a href="${esc(adresse({ objektgruppe: '', gruppe: '', marker: '' }))}">Filter aufheben</a>` : ''}</div>` + (f.nach && liste.length ? gruppiert(liste, GRUPPIERUNG[f.nach], tab) : tab(liste));
+  filterAktiv(el, adresse);
 }
 
 export function objektDetail(el, [id], q) {
@@ -237,7 +255,7 @@ export function objektDetail(el, [id], q) {
   let o;
   if (neu) {
     const kd = byId(db.kunden, q.get('kunde')) || db.kunden[0];
-    o = { id: uid('o'), nr: naechsteNr(db.objekte, 0, 'OB-'), kundeId: kd?.id, bezeichnung: '', objektartId: 'buero', filialeId: db.config.firma.standardFilialeId, status: 'aktiv', steuerfallId: 'normal', zahlungsbedingungId: '',
+    o = { id: uid('o'), nr: naechsteNr(db.objekte, 0, 'OB-'), kundeId: kd?.id, bezeichnung: '', gruppeId: '', objektartId: 'buero', filialeId: db.config.firma.standardFilialeId, status: 'aktiv', steuerfallId: 'normal', zahlungsbedingungId: '',
       objektadresse: { ...leerAdr(), name: kd ? kundenName(kd) : '', strasse: kd?.strasse || '', plz: kd?.plz || '', ort: kd?.ort || '' }, rechnungsadresse: leerAdr(), lieferadresse: leerAdr() };
   } else o = clone(byId(db.objekte, id) || null);
   if (!o) { el.innerHTML = '<p>Objekt nicht gefunden.</p>'; return; }

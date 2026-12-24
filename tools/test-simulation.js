@@ -5,7 +5,8 @@ import fs from 'node:fs';
 import { simuliere, arbeitstag, UMFANG } from '../js/simulation.js';
 import { berechne } from '../js/calc.js';
 import { ausAuftrag } from '../js/beleg.js';
-import { buchungen } from '../js/statistik.js';
+import { buchungen, aufteilen, AUFTEILUNG } from '../js/statistik.js';
+import { ergaenze } from '../js/store.js';
 import { erzeugeXML } from '../js/zugferd.js';
 import { pruefeMod3736 } from '../js/nummern.js';
 
@@ -96,4 +97,14 @@ test('Gleicher Stichtag, gleicher Betrieb; andere Stichtage gehen auch', () => {
     const x = simuliere(basis, { heute, umfang: klein }); assert.equal(x.info.bis, bis, heute); assert.ok(x.db.belege.every(b => b.datum <= heute));
     assert.equal(x.db.belege.filter(b => b.art === 'RE' && b.status === 'gebucht' && x.db.auftraege.find(a => a.id === b.auftragId).art === 'vertrag').length, 240, heute);
   }
+});
+
+test('Statistik: jede Aufteilung geht auf und kennt alle Namen', () => {
+  ergaenze(db);
+  const l = buchungen(db, '2026'), ges = was => l.reduce((s, x) => s + (x.was === was ? cent(x.wert) : 0), 0), je = nach => aufteilen(db, l, nach);
+  for (const was of ['geplant', 'berechnet', 'bezahlt']) {
+    const su = (...n) => n.flatMap(je).reduce((s, z) => s + cent(z[was]), 0);
+    for (const n of [['kunde'], ['kundengruppe'], ['objekt'], ['objektgruppe'], ['objektart'], ['filiale'], ['auftragsart'], ['leistung', 'material'], ['leistungsgruppe', 'materialgruppe']]) assert.equal(su(...n), ges(was), n + ' ' + was);
+  }
+  for (const n of Object.keys(AUFTEILUNG)) if (n !== 'marker') assert.ok(je(n).length && je(n).every(z => !/^(Ohne|Freie)/.test(z.name)), n);
 });

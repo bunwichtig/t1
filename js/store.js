@@ -54,9 +54,13 @@ export const lokal = new Set();
 
 // Listen und Felder, die nach der ersten Fassung dazukamen. Ältere Browserdaten und Importe bekommen sie beim Laden.
 export const KONTAKTARTEN = [{ id: 'anruf', name: 'Anruf' }, { id: 'mail', name: 'E-Mail' }, { id: 'besuch', name: 'Besuch' }, { id: 'brief', name: 'Brief' }];
-function ergaenze() {
+export const OBJEKTGRUPPEN = [{ id: 'gewerbe', name: 'Büro & Gewerbe' }, { id: 'wohnen', name: 'Wohnen' }, { id: 'bildung', name: 'Bildung & Soziales' }, { id: 'industrie', name: 'Industrie & Logistik' }];
+// Erste Zuordnung für Objekte, die noch keine Gruppe kennen; eine bewusst geleerte Gruppe ('') bleibt leer.
+const GRUPPE_ZUR_ART = { buero: 'gewerbe', praxis: 'gewerbe', handel: 'gewerbe', hotel: 'gewerbe', glas: 'gewerbe', wohnanlage: 'wohnen', privat: 'wohnen', schule: 'bildung', kita: 'bildung', industrie: 'industrie' };
+export function ergaenze(db) {
+  if (!Array.isArray(db.config.objektgruppen)) db.config.objektgruppen = OBJEKTGRUPPEN.map(g => ({ ...g }));
   if (!Array.isArray(db.config.kontaktarten)) db.config.kontaktarten = KONTAKTARTEN.map(k => ({ ...k }));
-  for (const o of db.objekte) { o.leistungsgruppen ??= []; o.marker ??= []; o.kontakte ??= []; }
+  for (const o of db.objekte) { o.gruppeId ??= GRUPPE_ZUR_ART[o.objektartId] || ''; o.leistungsgruppen ??= []; o.marker ??= []; o.kontakte ??= []; }
 }
 
 export async function init(a = jsonAdapter) {
@@ -65,7 +69,7 @@ export async function init(a = jsonAdapter) {
     const { daten, lokal: l } = await adapter.laden(n);
     db[n] = daten; if (l) lokal.add(n);
   }));
-  ergaenze();
+  ergaenze(db);
   return db;
 }
 
@@ -100,7 +104,7 @@ export async function importAlles(o) {
   const alt = { ...db }, altLokal = [...lokal], sicherung = adapter.sichern?.();
   try {
     for (const n of SAMMLUNGEN) if (o[n]) db[n] = o[n];
-    ergaenze();
+    ergaenze(db);
     for (const n of SAMMLUNGEN) if (o[n]) await save(n);
   } catch (e) {
     if (!sicherung) throw e;

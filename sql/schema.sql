@@ -41,7 +41,7 @@ CREATE TABLE ansprechpartner (
 
 CREATE TABLE objekt (
   id VARCHAR(32) PRIMARY KEY, nr VARCHAR(20) NOT NULL UNIQUE, kunde_id VARCHAR(32) NOT NULL,
-  bezeichnung VARCHAR(200) NOT NULL, objektart_id VARCHAR(40), filiale_id VARCHAR(40), status VARCHAR(20), flaeche DECIMAL(10,2),
+  bezeichnung VARCHAR(200) NOT NULL, gruppe_id VARCHAR(40), objektart_id VARCHAR(40), filiale_id VARCHAR(40), status VARCHAR(20), flaeche DECIMAL(10,2),
   zugang VARCHAR(300), notizen TEXT, steuerfall_id VARCHAR(40), zahlungsbedingung_id VARCHAR(40),
   leistungsgruppen JSON, marker JSON,   -- ["glas", …] Schlüssel aus artikelgruppen · ["Schlüsselkunde", …] frei
   objektadresse JSON NOT NULL, rechnungsadresse JSON NOT NULL, lieferadresse JSON NOT NULL,  -- {abweichend,name,zusatz,strasse,plz,ort,land}

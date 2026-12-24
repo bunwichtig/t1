@@ -5,7 +5,8 @@ import fs from 'node:fs';
 import * as P from '../js/plan.js';
 import { ausAuftrag, festschreiben, kopiereBeleg } from '../js/beleg.js';
 import { berechne } from '../js/calc.js';
-import { buchungen, aufteilen } from '../js/statistik.js';
+import { buchungen, aufteilen, jahresvergleich, AUFTEILUNG, ANSICHTEN } from '../js/statistik.js';
+import { ergaenze } from '../js/store.js';
 
 const L = n => JSON.parse(fs.readFileSync(new URL(`../data/${n}.json`, import.meta.url)));
 const daten = () => Object.fromEntries(['config', 'kunden', 'objekte', 'artikel', 'auftraege', 'belege'].map(n => [n, L(n)]));
@@ -97,6 +98,39 @@ test('Gutschrift zieht ab, Storno zählt nicht, Aufteilung ergibt die Gesamtsumm
   assert.equal(summe(buchungen(db, '2026'), 'berechnet'), Math.round((vorher - b.snapshot.summen.netto) * 100) / 100);
   b.status = 'storniert';
   const l = buchungen(db, '2026'); assert.equal(summe(l, 'berechnet'), Math.round((vorher - b.snapshot.summen.netto) * 100) / 100);
-  for (const nach of ['kunde', 'objekt', 'gruppe']) for (const was of ['geplant', 'berechnet', 'bezahlt'])
+  for (const nach of ['kunde', 'kundengruppe', 'objekt', 'objektgruppe', 'objektart', 'filiale', 'auftragsart']) for (const was of ['geplant', 'berechnet', 'bezahlt'])
     assert.equal(Math.round(aufteilen(db, l, nach).reduce((s, z) => s + z[was], 0) * 100), Math.round(summe(l, was) * 100), nach + ' ' + was);
+});
+
+test('Leistung und Material teilen den Umsatz ohne Rest, auch in den Gruppen und je Monat', () => {
+  const db = daten(), l = buchungen(db, '2026'), cent = n => Math.round(n * 100);
+  for (const [a, b] of [['leistung', 'material'], ['leistungsgruppe', 'materialgruppe']]) for (const was of ['geplant', 'berechnet', 'bezahlt']) {
+    const zeilen = [...aufteilen(db, l, a), ...aufteilen(db, l, b)];
+    assert.equal(cent(zeilen.reduce((s, z) => s + z[was], 0)), cent(summe(l, was)), a + ' ' + was);
+    for (const z of zeilen) assert.ok(Math.abs(cent(z.monate.reduce((s, m) => s + m[was], 0)) - cent(z[was])) <= 6, z.name);
+  }
+  assert.ok(aufteilen(db, l, 'material').length > 0);
+});
+
+test('Jede Aufteilung nennt ihre Zeilen beim Namen, ein Gerät in einer Leistungsgruppe steht unter seiner Artikelart', () => {
+  const db = daten(); db.artikel.find(a => a.id === 'a13').gruppeId = 'glas';
+  const l = [...buchungen(db, '2026'), { was: 'geplant', monat: 1, objektId: 'o4', kundeId: 'k3', auftragsart: 'einzel', artikelId: 'a13', artId: 'geraet', gruppeId: 'glas', wert: 10 }];
+  for (const nach of Object.keys(AUFTEILUNG)) for (const z of aufteilen(db, l, nach)) assert.ok(z.name && (z.id || /^(Ohne|Freie)/.test(z.name)), nach + ' ' + z.id);
+  assert.ok(aufteilen(db, l, 'materialgruppe').some(z => z.id === 'art:geraet')); assert.ok(!aufteilen(db, l, 'materialgruppe').some(z => z.id === 'glas'));
+  const ids = ANSICHTEN.flatMap(([, a]) => a.map(x => x.id)); assert.ok(ids.length >= 15 && new Set(ids).size === ids.length);
+});
+
+test('Jahresvergleich zählt nur Monate, die beide Jahre haben', () => {
+  const je = { 2025: { 11: 100, 12: 50 }, 2026: { 1: 80, 12: 60 } };
+  const buch = j => Object.entries(je[j] || {}).map(([m, wert]) => ({ was: 'berechnet', monat: Number(m), wert }));
+  const [neu, alt] = jahresvergleich(['2026', '2025'], buch, '2027-01-05');
+  assert.equal(alt.vergleich, undefined); assert.equal(neu.berechnet, 140);
+  assert.deepEqual([neu.vergleich.monate, neu.vergleich.jetzt, neu.vergleich.vorher], [1, 60, 50]);
+  assert.equal(jahresvergleich(['2026', '2025'], buch, '2026-12-24')[0].vergleich, undefined); // Dezember läuft noch
+});
+
+test('Ältere Daten bekommen Objektgruppen, geleerte bleiben leer', () => {
+  const db = daten(), soll = db.objekte.map(o => o.gruppeId), liste = db.config.objektgruppen; delete db.config.objektgruppen; db.objekte.forEach(o => delete o.gruppeId); db.objekte[1].gruppeId = '';
+  ergaenze(db); soll[1] = '';
+  assert.deepEqual(db.objekte.map(o => o.gruppeId), soll); assert.deepEqual(db.config.objektgruppen, liste);
 });
