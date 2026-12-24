@@ -571,9 +571,9 @@ export function einstellungen(el, [tab = 'firma']) {
 
 function nummernVorschau(c) {
   const ctx = { datum: today(), filiale: byId(c.filialen, c.firma.standardFilialeId)?.kuerzel || 'SN', kundennr: '10001', objektnr: 'OB-0001' };
-  return `<div id="nv"><h2>Vorschau & Zählerstände</h2><div class="tw"><table class="list"><thead><tr><th>Belegart</th><th>Schema</th><th>nächste Nummer</th><th class="r">Zähler aktuell</th></tr></thead><tbody>${
+  return `<div id="nv"><h2>Vorschau & Zählerstände</h2>${c.belegarten.flatMap(a => pruefeSchema(a, c.belegarten).map(w => `<div class="msg warn"><b>${esc(a.name)}:</b> ${esc(w)}</div>`)).join('')}<div class="tw"><table class="list"><thead><tr><th>Belegart</th><th>Schema</th><th>nächste Nummer</th><th class="r">Zähler aktuell</th></tr></thead><tbody>${
     c.belegarten.map(a => { let nr; try { nr = naechsteNummer(c, a.id, ctx); } catch (e) { nr = { nr: 'Fehler', key: '' }; }
-      return `<tr><td>${esc(a.name)}</td><td><code>${esc(a.schema)}</code></td><td><code>${esc(nr.nr)}</code>${pruefeSchema(a, c.belegarten).map(w => `<div class="msg warn">${esc(w)}</div>`).join('')}</td><td class="r">${c.zaehler?.[nr.key] ?? 0} <span class="mut">(${esc(nr.key)})</span></td></tr>`; }).join('')}</tbody></table></div>
+      return `<tr><td>${esc(a.name)}</td><td><code>${esc(a.schema)}</code></td><td><code>${esc(nr.nr)}</code></td><td class="r">${c.zaehler?.[nr.key] ?? 0} <span class="mut">(${esc(nr.key)})</span></td></tr>`; }).join('')}</tbody></table></div>
     <p class="mut small">Vorschau mit Kunde 10001, Objekt OB-0001, Filiale ${esc(ctx.filiale)}, heutigem Datum.</p></div>`;
 }
 

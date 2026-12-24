@@ -1,6 +1,6 @@
 # T1-Server: Rechnungsnummern
 
-Der Server vergibt die Nummern beim Festschreiben. Er ist mit MariaDB (wie in XAMPP) und MySQL 8 getestet.
+Der Server vergibt die Nummern beim Festschreiben. Getestet mit MariaDB 10.11 und MySQL 8.0. XAMPP bringt MariaDB 10.4 mit; ob dort alles läuft, zeigt `npm test` (siehe unten).
 Noch nicht enthalten: Anmeldung sowie Laden und Speichern der übrigen Daten. Die T1-Seite arbeitet deshalb weiter im Browser.
 
 ## Mit XAMPP ausprobieren
