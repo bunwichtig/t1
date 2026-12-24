@@ -18,7 +18,7 @@ Live: https://bunwichtig.github.io/t1/ · Repo: https://github.com/bunwichtig/t1
 | `js/zugferd.js` | ZUGFeRD-XML (EN 16931 / Extended), kommentiert mit BT-Nummern |
 | `js/positionen.js`, `js/views.js`, `js/ui.js` | Positionseditor, Seiten, Bausteine |
 | `js/plan.js`, `js/plandialog.js` | Monatsplan der Vertragspositionen: Regeln, Termine, Monatsmengen und das Fenster dazu |
-| `js/statistik.js` | Statistikfenster der Übersicht (Plan und Umsatz, Aufteilung, Rechnungen, Verträge) |
+| `js/statistik.js` | Statistikfenster der Übersicht mit 17 Auswertungen; neue Aufteilungen in `AUFTEILUNG`, Reihenfolge in `ANSICHTEN` |
 | `js/simulation.js`, `js/simulation-worker.js`, `js/simspeicher.js` | Simulation eines großen Betriebs: erzeugen (im Hintergrund) und getrennt in der IndexedDB ablegen |
 | `data/*.json` | Festdaten (config, kunden, objekte, artikel, auftraege, belege) |
 | `sql/schema.sql` | Entwurf MySQL/MariaDB-Schema |
@@ -42,6 +42,7 @@ Statt des festen Intervalls kann eine Position einen Monatsplan haben (`position
 Kalenderwochen, alle x Monate (z. B. 3. Montag) oder eine feste Anzahl. Regeln gelten ab einem Monat (`stufen`),
 Ausnahmen für einzelne Monate stehen in `monate`. Geplante Umsätze rechnen mit derselben Funktion wie die Monatsrechnung.
 
+Kunden haben eine Kundengruppe, Objekte eine Objektgruppe, Artikel eine Artikelgruppe; die Listen stehen in den Einstellungen und gliedern Listen und Statistik.
 Objekte tragen Leistungsgruppen (Artikelgruppen der Art Leistung), freie Marker und eine Kontaktliste mit Wiedervorlage.
 
 ## Simulation

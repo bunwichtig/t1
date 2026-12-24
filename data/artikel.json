@@ -35,7 +35,7 @@
   { "id": "a12", "nr": "M2004", "bezeichnung": "Müllbeutel 120 l, Rolle à 25", "artId": "material", "gruppeId": "hygiene", "einheitId": "stk", "ek": 3.10, "vk": 5.90, "mwstId": "19",
     "langtext": "LDPE, blau, reißfest.",
     "lieferant": "Demo-Hygienegroßhandel Nord", "lieferantArtNr": "MB-120-B", "minuten": 0, "bestand": 120, "ean": "4000000000048", "aktiv": true },
-  { "id": "a13", "nr": "G3001", "bezeichnung": "Hubsteiger-Miete je Tag", "artId": "geraet", "gruppeId": "glas", "einheitId": "einsatz", "ek": 180.00, "vk": 245.00, "mwstId": "19",
+  { "id": "a13", "nr": "G3001", "bezeichnung": "Hubsteiger-Miete je Tag", "artId": "geraet", "gruppeId": "geraete", "einheitId": "einsatz", "ek": 180.00, "vk": 245.00, "mwstId": "19",
     "langtext": "Arbeitsbühne bis 14 m inkl. An- und Abtransport.",
     "lieferant": "Demo-Arbeitsbühnen GmbH", "lieferantArtNr": "AB-14", "minuten": 0, "bestand": null, "ean": "", "aktiv": true }
 ]

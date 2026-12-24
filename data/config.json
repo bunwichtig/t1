@@ -321,6 +321,11 @@
       "id": "hygiene",
       "name": "Hygiene & Verbrauch",
       "artId": "material"
+    },
+    {
+      "id": "geraete",
+      "name": "Geräte & Maschinen",
+      "artId": "geraet"
     }
   ],
   "kontaktarten": [
@@ -339,6 +344,24 @@
     {
       "id": "brief",
       "name": "Brief"
+    }
+  ],
+  "objektgruppen": [
+    {
+      "id": "gewerbe",
+      "name": "Büro & Gewerbe"
+    },
+    {
+      "id": "wohnen",
+      "name": "Wohnen"
+    },
+    {
+      "id": "bildung",
+      "name": "Bildung & Soziales"
+    },
+    {
+      "id": "industrie",
+      "name": "Industrie & Logistik"
     }
   ],
   "objektarten": [
