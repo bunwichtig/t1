@@ -1,7 +1,7 @@
 // Einstieg: Daten laden, Hash-Router (#/kunden/k1 …), Navigation.
-import { init, lokal } from './store.js';
+import { init, lokal, simulation, bestandsAdapter } from './store.js';
 import * as V from './views.js';
-import { $, $$, toast } from './ui.js';
+import { $, $$, leereTabellen } from './ui.js';
 import { lesen, anwenden, umschalter } from './darstellung.js';
 
 anwenden(lesen());
@@ -24,6 +24,7 @@ function route() {
   const [seite, ...params] = pfad.split('/').filter(Boolean);
   const q = new URLSearchParams(qs || '');
   const r = ROUTES[seite || ''];
+  leereTabellen();
   const main = $('#view'), el = document.createElement('div');
   el.className = 'page'; el.tabIndex = -1; main.replaceChildren(el);
   el.focus({ preventScroll: true }); // Bild auf/ab und Pfeiltasten scrollen auch die feste Fläche (Layout C)
@@ -35,7 +36,7 @@ function route() {
     else r(el, params, q);
   } catch (e) { console.error(e); el.innerHTML = `<div class="msg err">Fehler: ${e.message}</div>`; }
   main.scrollTop = 0; window.scrollTo(0, 0);
-  $('#lokal').hidden = !lokal.size;
+  $('#lokal').hidden = !lokal.size || !!simulation; $('#simulation').hidden = !simulation;
 }
 
 window.addEventListener('beforeunload', e => { if (V.state.dirty) { e.preventDefault(); e.returnValue = ''; } });
@@ -44,4 +45,4 @@ umschalter($('#dp-btn'), $('#dp'));
 $('#burger').onclick = () => document.body.classList.toggle('menu');
 
 // Erst nach dem Laden auf Seitenwechsel hören, vorher fehlen die Daten
-init().then(() => { window.addEventListener('hashchange', route); route(); }).catch(e => { $('#view').innerHTML = `<div class="msg err">Daten konnten nicht geladen werden: ${e.message}</div>`; });
+bestandsAdapter().then(init).then(() => { window.addEventListener('hashchange', route); route(); }).catch(e => { $('#view').innerHTML = `<div class="msg err">Daten konnten nicht geladen werden: ${e.message}</div>`; });

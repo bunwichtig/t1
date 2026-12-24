@@ -1,7 +1,8 @@
 // Alle Seiten der Anwendung. Jede Seite: (el, params) => void, rendert in el.
 import { esc, eur, num2, dDE, today, uid, clone, byId, nameOf, getP } from './util.js';
-import { db, put, del, save, exportAlles, importAlles, zuruecksetzen, lokal, SAMMLUNGEN } from './store.js';
-import { $, $$, formular, binde, tabelle, toast, download, badge, feld, optionen } from './ui.js';
+import { db, put, del, save, exportAlles, exportSammlung, importAlles, zuruecksetzen, lokal, simulation, waehleBestand, SAMMLUNGEN } from './store.js';
+import { simulationsInfo, loescheSimulation } from './simspeicher.js';
+import { $, $$, formular, binde, tabelle, sucheInTabellen, toast, download, badge, feld, optionen } from './ui.js';
 import { KUNDE, ANSPRECHPARTNER, OBJEKT, ARTIKEL, AUFTRAG, BELEG_KOPF, FIRMA, CFG_LISTEN, CFG_GRUPPEN } from './schema.js';
 import { positionsEditor } from './positionen.js';
 import { kontext, kundenName, ausAuftrag, leererBeleg, kopiereBeleg, festschreiben } from './beleg.js';
@@ -19,9 +20,9 @@ const naechsteNr = (list, start, pre = '') => {
   return pre ? pre + String(max + 1).padStart(4, '0') : String(max + 1);
 };
 const suche = (ph = 'Suchen …') => `<input type="search" class="q" placeholder="${ph}" autocomplete="off">`;
-function filterbar(el, rows) {
+function filterbar(el) {
   const q = $('.q', el); if (!q) return;
-  q.addEventListener('input', () => { const s = q.value.toLowerCase(); $$('tbody tr', el).forEach(tr => tr.hidden = s && !tr.textContent.toLowerCase().includes(s)); });
+  q.addEventListener('input', () => sucheInTabellen(el, q.value));
 }
 function klickbar(el) {
   el.addEventListener('click', e => { const tr = e.target.closest('tr[data-href]'); if (tr && !e.target.closest('a,button,input,select')) go(tr.dataset.href); });
@@ -30,6 +31,7 @@ function klickbar(el) {
 const belegStatus = b => b.status === 'entwurf' ? badge('Entwurf', 'gelb') : b.status === 'storniert' ? badge('storniert', 'rot') : badge('gebucht', 'gruen');
 const belegSumme = b => (b.snapshot ? b.snapshot.summen : kontext(b, db).summen).brutto;
 const belegKunde = b => b.snapshot?.kunde?.name || kundenName(byId(db.kunden, b.kundeId));
+const neuesteZuerst = (l, f = b => b.datum + (b.nr || 'zzz')) => l.map(b => [f(b), b]).sort((x, y) => x[0] < y[0] ? 1 : x[0] > y[0] ? -1 : 0).map(x => x[1]);
 const artName = id => nameOf(db.config.belegarten, id, id);
 
 // ---------- Detailrahmen: Registerkarten + Nebenliste ----------
@@ -106,8 +108,12 @@ export function dashboard(el) {
   const offen = offeneRechnungen(db);
   const ueber = offen.filter(b => b.snapshot.zahlung.faellig < today());
   const summeOffen = offen.reduce((s, b) => s + b.snapshot.summen.brutto, 0);
-  const vertr = laufendeVertraege(db), mv = a => monatswert(a, db.config);
+  const vertr = laufendeVertraege(db), werte = new Map(vertr.map(a => [a, monatswert(a, db.config)])), mv = a => werte.get(a);
   const vol = vertr.reduce((s, a) => s + mv(a), 0);
+  // Große Betriebe: hier nur die wichtigsten Zeilen, alle stehen im Statistikfenster
+  const KURZ = 10, zahl = n => n.toLocaleString('de-DE');
+  const alle = (l, was, text) => l.length > KURZ ? `<p><button type="button" class="btn s ghost" data-stat="${was}" aria-haspopup="dialog">Alle ${zahl(l.length)} ${text} ansehen</button></p>` : '';
+  const vertrKurz = vertr.length > KURZ ? [...vertr].sort((a, b) => mv(b) - mv(a)).slice(0, KURZ) : vertr;
   // Je Objekt zählt nur der jüngste Kontakt: Wer sich seitdem gemeldet hat, ist erledigt
   const wieder = db.objekte.map(o => ({ o, k: letzterKontakt(o) })).filter(x => x.k?.wieder).sort((a, b) => a.k.wieder.localeCompare(b.k.wieder)).slice(0, 8);
   const entw = db.belege.filter(b => b.status === 'entwurf');
@@ -116,7 +122,7 @@ export function dashboard(el) {
   const kach = (z, l, href, icon) => `<a class="tile" href="${href}">${kachel(z, l, icon)}</a>`;
   el.innerHTML = `<div class="hello"><section class="hero"><svg class="welle" viewBox="0 0 340 220"><path d="M0 120c40-30 80-30 120 0s80 30 120 0 80-30 120 0M0 160c40-30 80-30 120 0s80 30 120 0 80-30 120 0M0 80c40-30 80-30 120 0s80 30 120 0 80-30 120 0"/></svg>
       <div><h1>${gruss}.</h1><p>${esc(db.config.firma.name)} · ${new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</p></div>
-      <button type="button" class="gross" data-stat="plan" aria-haspopup="dialog">${eur(vol)}<small>Vertragsvolumen pro Monat${vertr.some(a => a.positionen.some(p => p.plan)) ? ' im Schnitt' : ''} (netto) aus ${vertr.length} laufenden Verträgen</small><span class="mehr">Statistiken ansehen</span></button></section>
+      <button type="button" class="gross" data-stat="plan" aria-haspopup="dialog">${eur(vol)}<small>Vertragsvolumen pro Monat${vertr.some(a => a.positionen.some(p => p.plan)) ? ' im Schnitt' : ''} (netto) aus ${zahl(vertr.length)} laufenden Verträgen</small><span class="mehr">Statistiken ansehen</span></button></section>
     <div class="tiles"><button type="button" class="tile" data-stat="offen" aria-haspopup="dialog">${kachel(eur(summeOffen), `${offen.length} offene Rechnungen${ueber.length ? `, ${ueber.length} überfällig` : ''}`, 'belege')}</button>
       ${kach(entw.length, 'Entwürfe warten aufs Festschreiben', '#/belege', 'auftraege')}
       ${kach(db.kunden.filter(k => k.status === 'aktiv').length, `aktive Kunden mit ${db.objekte.length} Objekten`, '#/kunden', 'kunden')}
@@ -124,10 +130,10 @@ export function dashboard(el) {
     <div class="duo"><div><h2>Letzte Belege</h2>` +
     tabelle([{ l: 'Datum', v: b => dDE(b.datum) }, { l: 'Beleg', v: b => `${esc(artName(b.art))} ${esc(b.nr || '')} ${b.status === 'gebucht' ? '' : belegStatus(b)}<div class="mut small">${esc(belegKunde(b))}</div>`, html: true },
       { l: 'Betrag', v: b => eur(belegSumme(b)), r: true }],
-      [...db.belege].sort((a, b) => (b.datum + b.erstellt).localeCompare(a.datum + a.erstellt)).slice(0, 8), b => '#/belege/' + b.id) +
-    `</div><div><h2>Laufende Verträge</h2>` + tabelle([{ l: 'Nr.', v: a => a.nr }, { l: 'Vertrag', v: a => a.titel }, { l: 'pro Monat', v: a => eur(mv(a)), r: true }], vertr, a => '#/auftraege/' + a.id) +
+      neuesteZuerst(db.belege, b => b.datum + b.erstellt).slice(0, 8), b => '#/belege/' + b.id) +
+    `</div><div><h2>${vertrKurz === vertr ? 'Laufende' : 'Größte laufende'} Verträge</h2>` + tabelle([{ l: 'Nr.', v: a => a.nr }, { l: 'Vertrag', v: a => a.titel }, { l: 'pro Monat', v: a => eur(mv(a)), r: true }], vertrKurz, a => '#/auftraege/' + a.id) + alle(vertr, 'vertraege', 'Verträge') +
     (offen.length ? `<h2>Offene Posten</h2>` + tabelle([{ l: 'Fällig', v: b => dDE(b.snapshot.zahlung.faellig) }, { l: 'Kunde', v: belegKunde }, { l: 'Betrag', v: b => eur(b.snapshot.summen.brutto), r: true }],
-      offen, b => '#/belege/' + b.id) : '') +
+      offen.slice(0, KURZ), b => '#/belege/' + b.id) + alle(offen, 'offen', 'offenen Rechnungen') : '') +
     (wieder.length ? `<h2>Wieder melden</h2>` + tabelle([{ l: 'Am', v: x => x.k.wieder <= today() ? badge(dDE(x.k.wieder), 'gelb') : dDE(x.k.wieder), html: true }, { l: 'Objekt', v: x => `${esc(x.o.bezeichnung)}<div class="mut small">${esc(x.k.notiz)}</div>`, html: true }],
       wieder, x => '#/objekte/' + x.o.id) : '') + `</div></div>`;
   klickbar(el);
@@ -155,7 +161,7 @@ export function kundeDetail(el, [id]) {
        <fieldset class="sec"><legend>Ansprechpartner (${k.ansprechpartner.length})</legend><div id="aps"></div><button type="button" class="btn s ghost" id="apadd">+ Ansprechpartner</button></fieldset></form>
        ${neu ? '' : `<h2>Objekte</h2>${tabelle([{ l: 'Nr.', v: o => o.nr }, { l: 'Bezeichnung', v: o => o.bezeichnung }, { l: 'Art', v: o => nameOf(db.config.objektarten, o.objektartId) }, { l: 'Ort', v: o => o.objektadresse.ort }], objekte, o => '#/objekte/' + o.id)}
        <h2>Belege</h2>${tabelle([{ l: 'Datum', v: b => dDE(b.datum) }, { l: 'Art', v: b => artName(b.art) }, { l: 'Nummer', v: b => b.nr || '—' }, { l: 'Status', v: belegStatus, html: true }, { l: 'Betrag', v: b => eur(belegSumme(b)), r: true }],
-         db.belege.filter(b => b.kundeId === k.id), b => '#/belege/' + b.id)}`}`;
+         neuesteZuerst(db.belege.filter(b => b.kundeId === k.id)), b => '#/belege/' + b.id)}`}`;
     detailRahmen(el, 'kunden', k.id);
     aps();
     binde($('form', el), k, () => mark());
@@ -222,7 +228,7 @@ export function objekteListe(el, _, q) {
       ${f.gruppe || f.marker ? `<a href="${esc(adresse({ gruppe: '', marker: '' }))}">Filter aufheben</a>` : ''}</div>` + inhalt;
   $$('[data-f]', el).forEach(s => s.onchange = () => go(adresse({ [s.dataset.f]: s.value })));
   filterbar(el); klickbar(el);
-  $('.q', el).addEventListener('input', () => $$('.grp', el).forEach(g => g.hidden = !$('tbody tr:not([hidden])', g)));
+  $('.q', el).addEventListener('input', () => $$('.grp', el).forEach(g => g.hidden = !$('tbody tr', g)));
 }
 
 export function objektDetail(el, [id], q) {
@@ -251,7 +257,7 @@ export function objektDetail(el, [id], q) {
     <h2>Aufträge</h2>${tabelle([{ l: 'Nr.', v: a => a.nr }, { l: 'Titel', v: a => a.titel }, { l: 'Art', v: a => a.art === 'vertrag' ? 'Vertrag' : 'Einzel' }, { l: 'Status', v: a => nameOf(db.config.auftragsstatus, a.statusId) }],
       db.auftraege.filter(a => a.objektId === o.id), a => '#/auftraege/' + a.id)}
     <h2>Belege</h2>${tabelle([{ l: 'Datum', v: b => dDE(b.datum) }, { l: 'Art', v: b => artName(b.art) }, { l: 'Nummer', v: b => b.nr || '—' }, { l: 'Status', v: belegStatus, html: true }, { l: 'Betrag', v: b => eur(belegSumme(b)), r: true }],
-      db.belege.filter(b => b.objektId === o.id), b => '#/belege/' + b.id)}`}`;
+      neuesteZuerst(db.belege.filter(b => b.objektId === o.id)), b => '#/belege/' + b.id)}`}`;
   detailRahmen(el, 'objekte', o.id);
 
   const gruppen = () => {
@@ -351,7 +357,7 @@ export function auftragDetail(el, [id], q) {
      ${neu ? '' : `<div class="card belegbox" data-tab="Beleg erzeugen"><h3>Beleg erzeugen</h3><p class="mut">Erzeugt einen Entwurf, den du prüfen und dann festschreiben kannst. Lieferschein enthält nur Material.</p>
        <div class="acts left">${arten.filter(x => x.id !== 'GS').map(x => `<button class="btn s ${x.id === 'RE' ? '' : 'ghost'}" data-beleg="${x.id}">${esc(x.name)}</button>`).join('')}</div>
        <div class="acts left vertragszeile"${a.art === 'vertrag' ? '' : ' hidden'}><label class="mut">Monatsrechnung für</label><input type="month" id="monat" value="${monat}"><button class="btn s" data-beleg="RE" data-monat="1">Monatsrechnung erzeugen</button></div></div>
-       <h2>Belege</h2>${tabelle([{ l: 'Datum', v: b => dDE(b.datum) }, { l: 'Art', v: b => artName(b.art) }, { l: 'Nummer', v: b => b.nr || '—' }, { l: 'Zeitraum', v: b => b.leistungVon ? dDE(b.leistungVon) + '–' + dDE(b.leistungBis) : '' }, { l: 'Status', v: belegStatus, html: true }, { l: 'Betrag', v: b => eur(belegSumme(b)), r: true }], belege, b => '#/belege/' + b.id)}`}`;
+       <h2>Belege</h2>${tabelle([{ l: 'Datum', v: b => dDE(b.datum) }, { l: 'Art', v: b => artName(b.art) }, { l: 'Nummer', v: b => b.nr || '—' }, { l: 'Zeitraum', v: b => b.leistungVon ? dDE(b.leistungVon) + '–' + dDE(b.leistungBis) : '' }, { l: 'Status', v: belegStatus, html: true }, { l: 'Betrag', v: b => eur(belegSumme(b)), r: true }], neuesteZuerst(belege), b => '#/belege/' + b.id)}`}`;
   detailRahmen(el, 'auftraege', a.id);
   const steuerfall = () => a.steuerfallId || objekt()?.steuerfallId || 'normal';
   let pe = positionsEditor($('#pos', el), a.positionen, { vertrag: a.art === 'vertrag', auftrag: a, steuerfall, kunde, onChange: () => mark() });
@@ -380,9 +386,9 @@ export function auftragDetail(el, [id], q) {
 // =============================== Belege ===============================
 export function belegeListe(el, _, q) {
   const art = q.get('art') || '';
-  const list = db.belege.filter(b => !art || b.art === art).sort((x, y) => (y.datum + (y.nr || 'zzz')).localeCompare(x.datum + (x.nr || 'zzz')));
+  const list = neuesteZuerst(db.belege.filter(b => !art || b.art === art));
   el.innerHTML = kopf('Belege', 'Angebote, Auftragsbestätigungen, Lieferscheine, Rechnungen', `${suche()}<a class="btn" href="#/belege/neu">+ freier Beleg</a>`) +
-    `<div class="tabs">${[['', 'Alle'], ...db.config.belegarten.map(a => [a.id, a.name])].map(([id, n]) => `<a href="#/belege${id ? '?art=' + id : ''}"${id === art ? ' aria-current="page"' : ''}>${esc(n)} <small>${db.belege.filter(b => !id || b.art === id).length}</small></a>`).join('')}</div>` +
+    `<div class="tabs">${[['', 'Alle'], ...db.config.belegarten.map(a => [a.id, a.name])].map(([id, n]) => `<a href="#/belege${id ? '?art=' + id : ''}"${id === art ? ' aria-current="page"' : ''}>${esc(n)} <small>${db.belege.filter(b => !id || b.art === id).length.toLocaleString('de-DE')}</small></a>`).join('')}</div>` +
     tabelle([{ l: 'Datum', v: b => dDE(b.datum) }, { l: 'Art', v: b => artName(b.art) }, { l: 'Nummer', v: b => b.nr || '—' }, { l: 'Kunde', v: belegKunde },
       { l: 'Betreff', v: b => b.titel }, { l: 'Status', v: b => belegStatus(b) + (b.bezahlt ? ' ' + badge('bezahlt', 'gruen') : ''), html: true }, { l: 'Brutto', v: b => eur(belegSumme(b)), r: true }], list, b => '#/belege/' + b.id);
   filterbar(el); klickbar(el);
@@ -552,16 +558,56 @@ function nummernVorschau(c) {
 }
 
 // =============================== Daten ===============================
+let erzeugung = null; // laufende Simulation { anteil, text }, bleibt beim Seitenwechsel erhalten
+function starteSimulation(zeige) {
+  const w = new Worker(new URL('./simulation-worker.js', import.meta.url), { type: 'module' });
+  erzeugung = { anteil: 0, text: 'Kunden, Objekte und Aufträge werden angelegt …' };
+  const ende = fehler => { w.terminate(); erzeugung = null; if (fehler) toast('Simulation fehlgeschlagen: ' + fehler, 'err'); else toast('Simulation ist fertig'); zeige(); };
+  w.onmessage = ({ data: d }) => { if (d.fertig) ende(); else if (d.fehler) ende(d.fehler); else { erzeugung = d; zeige(); } };
+  w.onerror = e => ende(e.message || 'Der Browser konnte sie nicht starten.');
+  w.postMessage({ heute: today() }); zeige();
+}
+
+/** Karte „Großer Betrieb“: Simulation erzeugen, öffnen, verlassen */
+async function simulationsKarte(box) {
+  const zahl = n => n.toLocaleString('de-DE'), wechsle = sim => { waehleBestand(sim); location.hash = '#/'; location.reload(); };
+  const zeige = async () => {
+    if (!box.isConnected) return;
+    const lauf = box.querySelector('progress');
+    if (erzeugung && lauf) { lauf.value = erzeugung.anteil; box.querySelector('[data-text]').textContent = erzeugung.text; return; }
+    const info = simulation || (erzeugung ? null : await simulationsInfo());
+    const inhalt = info ? `<p>${zahl(info.anzahl.kunden)} Kunden, ${zahl(info.anzahl.objekte)} Objekte, ${zahl(info.anzahl.auftraege)} Aufträge und ${zahl(info.anzahl.belege)} Belege. Monatsrechnungen von ${info.von.split('-').reverse().join('/')} bis ${info.bis.split('-').reverse().join('/')}, Stand ${dDE(info.stand)}.</p>` : '';
+    box.innerHTML = '<h3>Simulation: großer Betrieb</h3>' + (simulation ? `${inhalt}<p class="mut small">Du bist gerade in der Simulation. Änderungen hier berühren deine eigenen Daten nicht.</p><button class="btn" data-sim="zu">Zurück zu meinen Daten</button>`
+      : erzeugung ? `<p data-text role="status">${esc(erzeugung.text)}</p><progress max="1" value="${erzeugung.anteil}" aria-label="Fortschritt der Simulation"></progress>`
+      : `${inhalt || '<p>600 Objekte und 1.300 Aufträge, davon 1.000 Verträge mit Monatsrechnung, drei Jahre zurück. Alle Kunden und Beträge sind erfunden.</p>'}<p class="mut small">Liegt getrennt von deinen eigenen Daten und braucht etwa 100 MB Speicher in diesem Browser.</p>
+        <div class="acts left">${info ? '<button class="btn" data-sim="auf">Simulation öffnen</button><button class="btn ghost" data-sim="neu">Neu erzeugen</button><button class="btn ghost danger" data-sim="weg">Löschen</button>' : '<button class="btn" data-sim="neu">Simulation erzeugen</button>'}</div>`);
+  };
+  box.addEventListener('click', async e => {
+    const was = e.target.closest('[data-sim]')?.dataset.sim;
+    if (was === 'auf') wechsle(true);
+    else if (was === 'zu') wechsle(false);
+    else if (was === 'neu') { if (!$('[data-sim="weg"]', box) || confirm('Die vorhandene Simulation wird ersetzt, auch deine Änderungen darin. Neu erzeugen?')) starteSimulation(() => { const b = $('#simbox'); if (b) b.dispatchEvent(new Event('stand')); }); }
+    else if (was === 'weg' && confirm('Simulation löschen? Deine eigenen Daten bleiben erhalten.')) { await loescheSimulation(); zeige(); }
+  });
+  box.addEventListener('stand', zeige);
+  await zeige();
+}
+
 export function daten(el) {
+  const sim = !!simulation;
   el.innerHTML = kopf('Daten', 'Heute JSON im Browser – später MySQL') +
-    `<div class="card"><h3>Speicherort</h3><p>Festdaten liegen in <code>t1/data/*.json</code>. Deine Änderungen speichert der Browser lokal (localStorage) – sie sind nur auf diesem Gerät.</p>
-      <div class="tw"><table class="list"><thead><tr><th>Sammlung</th><th class="r">Datensätze</th><th>Quelle</th></tr></thead><tbody>${SAMMLUNGEN.map(n => `<tr><td>${n}</td><td class="r">${Array.isArray(db[n]) ? db[n].length : Object.keys(db[n]).length}</td><td>${lokal.has(n) ? badge('lokal geändert', 'gelb') : badge('Festdaten', '')}</td></tr>`).join('')}</tbody></table></div></div>
-    <div class="card"><h3>Sichern & übertragen</h3><div class="acts left"><button class="btn" id="exp">Alles exportieren (JSON)</button><label class="btn ghost">Importieren <input type="file" id="imp" accept=".json" hidden></label></div>
-      <p class="mut small">Export-Datei aufbewahren – Browserdaten können verloren gehen. Einzelne Sammlungen als Festdaten übernehmen: die Datei aufteilen und nach <code>t1/data/</code> legen.</p>
+    `<div class="card" id="simbox"></div>
+    <div class="card"><h3>Speicherort</h3><p>${sim ? 'Die Simulation liegt in der Datenbank dieses Browsers (IndexedDB), getrennt von deinen eigenen Daten.' : 'Festdaten liegen in <code>t1/data/*.json</code>. Deine Änderungen speichert der Browser lokal (localStorage) – sie sind nur auf diesem Gerät.'}</p>
+      <div class="tw"><table class="list"><thead><tr><th>Sammlung</th><th class="r">Datensätze</th><th>Quelle</th></tr></thead><tbody>${SAMMLUNGEN.map(n => `<tr><td>${n}</td><td class="r">${(Array.isArray(db[n]) ? db[n].length : Object.keys(db[n]).length).toLocaleString('de-DE')}</td><td>${sim ? badge('Simulation', 'blau') : lokal.has(n) ? badge('lokal geändert', 'gelb') : badge('Festdaten', '')}</td></tr>`).join('')}</tbody></table></div></div>
+    <div class="card"><h3>Sichern & übertragen</h3><div class="acts left"><button class="btn" id="exp">Alles exportieren (JSON)</button>${sim ? '' : '<label class="btn ghost">Importieren <input type="file" id="imp" accept=".json" hidden></label>'}</div>
+      <p class="mut small">${sim ? 'Die Exportdatei der Simulation ist rund 170 MB groß.' : 'Export-Datei aufbewahren – Browserdaten können verloren gehen. Einzelne Sammlungen als Festdaten übernehmen: die Datei aufteilen und nach <code>t1/data/</code> legen.'}</p>
       <div class="acts left">${SAMMLUNGEN.map(n => `<button class="btn s ghost" data-dl="${n}">${n}.json</button>`).join('')}</div></div>
-    <div class="card"><h3>Zurücksetzen</h3><p>Verwirft alle lokalen Änderungen und lädt wieder die Festdaten.</p><button class="btn ghost danger" id="rst">Auf Festdaten zurücksetzen</button></div>`;
-  $('#exp').onclick = () => download(`t1-export-${today()}.json`, JSON.stringify(exportAlles(), null, 1), 'application/json');
-  el.addEventListener('click', e => { const d = e.target.closest('[data-dl]'); if (d) download(d.dataset.dl + '.json', JSON.stringify(db[d.dataset.dl], null, 1), 'application/json'); });
+    ${sim ? '' : '<div class="card"><h3>Zurücksetzen</h3><p>Verwirft alle lokalen Änderungen und lädt wieder die Festdaten.</p><button class="btn ghost danger" id="rst">Auf Festdaten zurücksetzen</button></div>'}`;
+  simulationsKarte($('#simbox', el));
+  const name = sim ? 't1-simulation' : 't1-export';
+  $('#exp').onclick = () => download(`${name}-${today()}.json`, exportAlles(), 'application/json');
+  el.addEventListener('click', e => { const d = e.target.closest('[data-dl]'); if (d) download(d.dataset.dl + '.json', exportSammlung(d.dataset.dl), 'application/json'); });
+  if (sim) return;
   $('#imp').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { await importAlles(JSON.parse(await f.text())); toast('Import fertig'); daten(el); } catch (err) { toast('Import fehlgeschlagen: ' + err.message, 'err'); } };
   $('#rst').onclick = async () => { if (confirm('Alle lokalen Änderungen verwerfen?')) { await zuruecksetzen(); location.reload(); } };
 }
