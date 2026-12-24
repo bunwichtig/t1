@@ -83,11 +83,12 @@ function register(root) {
     if (Date.now() - klick < 900 || !nav.isConnected) return;
     const off = nav.getBoundingClientRect().bottom + 24;
     let a = 0; secs.forEach(([s], i) => { if (s.getBoundingClientRect().top <= off) a = i; });
-    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) a = secs.length - 1;
+    const seite = nav.closest('.page'), sc = seite && getComputedStyle(seite).overflowY === 'auto' ? seite : document.documentElement;
+    if (sc.scrollTop > 0 && sc.clientHeight + sc.scrollTop >= sc.scrollHeight - 4) a = secs.length - 1;
     setze(a);
   };
-  if (window.__regSpy) removeEventListener('scroll', window.__regSpy);
-  window.__regSpy = spy; addEventListener('scroll', spy, { passive: true }); setze(0);
+  if (window.__regSpy) removeEventListener('scroll', window.__regSpy, true);
+  window.__regSpy = spy; addEventListener('scroll', spy, { passive: true, capture: true }); setze(0);
 }
 
 /** Speichern-Leiste mit Dirty-Anzeige */

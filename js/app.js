@@ -25,7 +25,8 @@ function route() {
   const q = new URLSearchParams(qs || '');
   const r = ROUTES[seite || ''];
   const main = $('#view'), el = document.createElement('div');
-  el.className = 'page'; main.replaceChildren(el);
+  el.className = 'page'; el.tabIndex = -1; main.replaceChildren(el);
+  el.focus({ preventScroll: true }); // Bild auf/ab und Pfeiltasten scrollen auch die feste Fläche (Layout C)
   $$('#nav a').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#/' + (seite || '')));
   document.body.classList.remove('menu');
   try {

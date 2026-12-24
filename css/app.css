@@ -85,6 +85,7 @@ code{font:.88em var(--fn);background:var(--well);border:1px solid var(--line);pa
 .app{min-height:100vh;display:grid}
 main{min-width:0}
 .page{padding:24px clamp(14px,2.6vw,36px) 110px;max-width:1500px}
+.page:focus{outline:none}
 .leer{color:var(--mut);padding:18px 0}
 
 /* Kopfzeile */
@@ -373,6 +374,22 @@ pre.xml{background:#10161d;color:#dfe6ee;padding:16px;border-radius:var(--r);ove
   [data-layout="c"] .page{border-radius:var(--r);min-height:0}
   [data-layout="c"] .savebar{bottom:84px}
 }
+/* Schiene am PC: Arbeitsfläche beginnt auf Höhe von „Übersicht“ und steht fest, gescrollt wird nur in ihr.
+   --stick gleicht den oberen Innenabstand der .page (28px) aus, damit Registerkarten bündig an der Oberkante kleben */
+@media screen and (min-width:821px){
+  [data-layout="c"]{--stick:-28px;--flaeche:calc(100vh - 56px)}
+  @supports (height:100dvh){[data-layout="c"]{--flaeche:calc(100dvh - 56px)}}
+  [data-layout="c"] .side{height:var(--flaeche);overflow-y:auto;scrollbar-width:none}
+  [data-layout="c"] .side a,[data-layout="c"] .side .h{flex-shrink:0}
+  [data-layout="c"] main{height:var(--flaeche);padding-top:8px}
+  [data-layout="c"] .page{height:100%;min-height:0;overflow-y:auto;scrollbar-width:thin}
+  [data-layout="c"] .neben{max-height:calc(var(--flaeche) - 56px)}
+  [data-layout="c"] .side-card{top:-8px}
+  [data-layout="c"] :is(.frm .sec,.blk,[data-tab]){scroll-margin-top:64px}
+  [data-layout="c"] .savebar{right:44px;bottom:34px}
+  [data-layout="c"] .page:has(.neben) .savebar{right:calc(var(--neben) + 74px)}
+}
+@media screen and (min-width:821px) and (max-width:1199px){[data-layout="c"] .page:has(.neben) .savebar{right:44px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 @media print{
