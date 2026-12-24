@@ -17,6 +17,8 @@ fix(pid(ausAuftrag(db, au('au3'), 'RE', { monat: '2026-11' })), '2026-12-01', 'b
 const an = fix(pid(ausAuftrag(db, au('au2'), 'AN')), '2026-12-10', 'b6');
 // Entwurf einer Auftragsbestätigung aus dem Angebot (noch nicht festgeschrieben)
 const ab = pid(kopiereBeleg(db, an, 'AB')); ab.id = 'b7'; ab.datum = '2026-12-19'; ab.erstellt = '2026-12-19T10:00:00.000Z'; db.belege.push(ab);
+// Zwei Rechnungen sind bezahlt, damit die Statistik alle drei Umsatzarten zeigt
+for (const [id, d] of [['b4', '2026-08-10'], ['b1', '2026-11-14']]) db.belege.find(b => b.id === id).bezahlt = d;
 fs.writeFileSync(new URL('../data/belege.json', import.meta.url), JSON.stringify(db.belege, null, 1));
 const cfg = L('config'); cfg.zaehler = db.config.zaehler;
 fs.writeFileSync(new URL('../data/config.json', import.meta.url), JSON.stringify(cfg, null, 2) + '\n');

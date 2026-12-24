@@ -38,10 +38,10 @@ function route() {
   $('#lokal').hidden = !lokal.size;
 }
 
-window.addEventListener('hashchange', route);
 window.addEventListener('beforeunload', e => { if (V.state.dirty) { e.preventDefault(); e.returnValue = ''; } });
 document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 's') { const b = $('#save'); if (b) { e.preventDefault(); b.click(); } } });
 umschalter($('#dp-btn'), $('#dp'));
 $('#burger').onclick = () => document.body.classList.toggle('menu');
 
-init().then(route).catch(e => { $('#view').innerHTML = `<div class="msg err">Daten konnten nicht geladen werden: ${e.message}</div>`; });
+// Erst nach dem Laden auf Seitenwechsel hören, vorher fehlen die Daten
+init().then(() => { window.addEventListener('hashchange', route); route(); }).catch(e => { $('#view').innerHTML = `<div class="msg err">Daten konnten nicht geladen werden: ${e.message}</div>`; });

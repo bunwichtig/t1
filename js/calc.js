@@ -66,17 +66,6 @@ export function positionenFuer(belegart, positionen) {
   });
 }
 
-/** Vertragspositionen → Monatsmengen (Menge je Einsatz × Einsätze pro Monat) */
-export function monatsPositionen(positionen, cfg) {
-  return positionen.map(p => {
-    if (p.typ !== 'artikel' || !p.intervallId) return { ...p };
-    const iv = byId(cfg.intervalle, p.intervallId);
-    const f = iv ? Number(iv.proMonat) : 1;
-    const zusatz = iv && iv.id !== 'monatlich' && iv.id !== 'einmalig' ? ` (${String(p.menge).replace('.', ',')} × ${iv.name})` : '';
-    return { ...p, menge: r2((Number(p.menge) || 0) * f), langtext: (p.langtext || '') + zusatz };
-  });
-}
-
 /** Zahlungsbedingung → Fälligkeit, Skontodaten und Drucktext mit Platzhaltern */
 export function zahlung(zb, datum, brutto, extra = {}) {
   if (!zb) return { faellig: datum, text: '', skonto: [] };

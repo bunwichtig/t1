@@ -5,7 +5,9 @@
     "objektadresse": { "name": "Bürohaus Speicherstadt", "zusatz": "Eingang B", "strasse": "Kehrwieder 4", "plz": "20457", "ort": "Hamburg", "land": "DE" },
     "rechnungsadresse": { "abweichend": false, "name": "", "zusatz": "", "strasse": "", "plz": "", "ort": "", "land": "DE" },
     "lieferadresse": { "abweichend": false, "name": "", "zusatz": "", "strasse": "", "plz": "", "ort": "", "land": "DE" },
-    "zahlungsbedingungId": "", "steuerfallId": "normal"
+    "zahlungsbedingungId": "", "steuerfallId": "normal",
+    "leistungsgruppen": ["unterhalt", "glas"], "marker": ["Schlüsselkunde"],
+    "kontakte": [{ "id": "ko11", "datum": "2026-12-15", "art": "anruf", "notiz": "Glasreinigung ab Januar auf festen Termin gelegt", "wieder": "" }]
   },
   {
     "id": "o2", "nr": "OB-0002", "kundeId": "k1", "bezeichnung": "Wohnanlage Lindenhof, Haus 1–3", "objektartId": "wohnanlage", "filialeId": "HH", "status": "aktiv",
@@ -13,7 +15,9 @@
     "objektadresse": { "name": "WEG Lindenhof", "zusatz": "", "strasse": "Lindenallee 10–14", "plz": "22045", "ort": "Hamburg", "land": "DE" },
     "rechnungsadresse": { "abweichend": true, "name": "WEG Lindenhof", "zusatz": "c/o Hanse Immobilienverwaltung GmbH", "strasse": "Am Sandtorkai 40", "plz": "20457", "ort": "Hamburg", "land": "DE" },
     "lieferadresse": { "abweichend": false, "name": "", "zusatz": "", "strasse": "", "plz": "", "ort": "", "land": "DE" },
-    "zahlungsbedingungId": "14netto", "steuerfallId": "normal"
+    "zahlungsbedingungId": "14netto", "steuerfallId": "normal",
+    "leistungsgruppen": ["unterhalt", "winter"], "marker": ["Schlüsselkunde", "Winterdienst klären"],
+    "kontakte": [{ "id": "ko21", "datum": "2026-12-18", "art": "mail", "notiz": "Räumplan an die Verwaltung geschickt, Antwort steht aus", "wieder": "2027-01-05" }]
   },
   {
     "id": "o3", "nr": "OB-0003", "kundeId": "k2", "bezeichnung": "Zahnarztpraxis Dr. Lehmann", "objektartId": "praxis", "filialeId": "SN", "status": "aktiv",
@@ -21,7 +25,9 @@
     "objektadresse": { "name": "Zahnarztpraxis Dr. Lehmann", "zusatz": "1. OG", "strasse": "Mecklenburgstraße 8", "plz": "19053", "ort": "Schwerin", "land": "DE" },
     "rechnungsadresse": { "abweichend": false, "name": "", "zusatz": "", "strasse": "", "plz": "", "ort": "", "land": "DE" },
     "lieferadresse": { "abweichend": true, "name": "Praxis Dr. Lehmann – Lager", "zusatz": "Hintereingang", "strasse": "Mecklenburgstraße 8a", "plz": "19053", "ort": "Schwerin", "land": "DE" },
-    "zahlungsbedingungId": "", "steuerfallId": "normal"
+    "zahlungsbedingungId": "", "steuerfallId": "normal",
+    "leistungsgruppen": ["unterhalt"], "marker": ["Neukunde"],
+    "kontakte": [{ "id": "ko31", "datum": "2026-12-10", "art": "besuch", "notiz": "Angebot besprochen, Hygieneplan gezeigt", "wieder": "" }]
   },
   {
     "id": "o4", "nr": "OB-0004", "kundeId": "k3", "bezeichnung": "Grundschule am See – Glasflächen", "objektartId": "schule", "filialeId": "SN", "status": "aktiv",
@@ -29,7 +35,9 @@
     "objektadresse": { "name": "Grundschule am See", "zusatz": "", "strasse": "Uferweg 1", "plz": "19061", "ort": "Schwerin", "land": "DE" },
     "rechnungsadresse": { "abweichend": true, "name": "Landeshauptstadt Schwerin", "zusatz": "Fachdienst Schulen – Rechnungseingang", "strasse": "Postfach 11 10 42", "plz": "19010", "ort": "Schwerin", "land": "DE" },
     "lieferadresse": { "abweichend": false, "name": "", "zusatz": "", "strasse": "", "plz": "", "ort": "", "land": "DE" },
-    "zahlungsbedingungId": "", "steuerfallId": "normal"
+    "zahlungsbedingungId": "", "steuerfallId": "normal",
+    "leistungsgruppen": ["glas"], "marker": ["nur Ferien"],
+    "kontakte": []
   },
   {
     "id": "o5", "nr": "OB-0005", "kundeId": "k4", "bezeichnung": "Einfamilienhaus Petersen", "objektartId": "privat", "filialeId": "SN", "status": "aktiv",
@@ -37,7 +45,9 @@
     "objektadresse": { "name": "Familie Petersen", "zusatz": "", "strasse": "Seeweg 3", "plz": "19069", "ort": "Pinnow", "land": "DE" },
     "rechnungsadresse": { "abweichend": false, "name": "", "zusatz": "", "strasse": "", "plz": "", "ort": "", "land": "DE" },
     "lieferadresse": { "abweichend": false, "name": "", "zusatz": "", "strasse": "", "plz": "", "ort": "", "land": "DE" },
-    "zahlungsbedingungId": "", "steuerfallId": "normal"
+    "zahlungsbedingungId": "", "steuerfallId": "normal",
+    "leistungsgruppen": ["glas"], "marker": ["Rückruf März"],
+    "kontakte": [{ "id": "ko51", "datum": "2026-12-18", "art": "anruf", "notiz": "Fensterputz Frühjahr, meldet sich im März", "wieder": "2027-03-01" }]
   },
   {
     "id": "o6", "nr": "OB-0006", "kundeId": "k5", "bezeichnung": "Logistikhalle Wismar (Sub für Nordclean)", "objektartId": "industrie", "filialeId": "SN", "status": "aktiv",
@@ -45,6 +55,8 @@
     "objektadresse": { "name": "Hallenkomplex Hafen Wismar", "zusatz": "Halle 2", "strasse": "Am Seehafen 5", "plz": "23966", "ort": "Wismar", "land": "DE" },
     "rechnungsadresse": { "abweichend": false, "name": "", "zusatz": "", "strasse": "", "plz": "", "ort": "", "land": "DE" },
     "lieferadresse": { "abweichend": false, "name": "", "zusatz": "", "strasse": "", "plz": "", "ort": "", "land": "DE" },
-    "zahlungsbedingungId": "", "steuerfallId": "13b"
+    "zahlungsbedingungId": "", "steuerfallId": "13b",
+    "leistungsgruppen": ["grund"], "marker": [],
+    "kontakte": []
   }
 ]

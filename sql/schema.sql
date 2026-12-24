@@ -43,9 +43,15 @@ CREATE TABLE objekt (
   id VARCHAR(32) PRIMARY KEY, nr VARCHAR(20) NOT NULL UNIQUE, kunde_id VARCHAR(32) NOT NULL,
   bezeichnung VARCHAR(200) NOT NULL, objektart_id VARCHAR(40), filiale_id VARCHAR(40), status VARCHAR(20), flaeche DECIMAL(10,2),
   zugang VARCHAR(300), notizen TEXT, steuerfall_id VARCHAR(40), zahlungsbedingung_id VARCHAR(40),
+  leistungsgruppen JSON, marker JSON,   -- ["glas", …] Schlüssel aus artikelgruppen · ["Schlüsselkunde", …] frei
   objektadresse JSON NOT NULL, rechnungsadresse JSON NOT NULL, lieferadresse JSON NOT NULL,  -- {abweichend,name,zusatz,strasse,plz,ort,land}
   geaendert DATETIME,
   FOREIGN KEY (kunde_id) REFERENCES kunde(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE objekt_kontakt (
+  id VARCHAR(32) PRIMARY KEY, objekt_id VARCHAR(32) NOT NULL, datum DATE NOT NULL, art_id VARCHAR(40), notiz TEXT, wieder DATE,
+  FOREIGN KEY (objekt_id) REFERENCES objekt(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE ansprechpartner_objekt (
@@ -88,6 +94,7 @@ CREATE TABLE position (
   artikel_id VARCHAR(32), nr VARCHAR(30), bezeichnung VARCHAR(500), langtext TEXT,
   menge DECIMAL(12,4), einheit_id VARCHAR(40), preis DECIMAL(12,4), rabatt DECIMAL(5,2) DEFAULT 0, mwst_id VARCHAR(10),
   art_id VARCHAR(40), flag ENUM('normal','alternativ','bedarf') DEFAULT 'normal', intervall_id VARCHAR(40),
+  gruppe_id VARCHAR(40), plan JSON,     -- Monatsplan, nur Vertragspositionen: Aufbau siehe js/plan.js
   FOREIGN KEY (auftrag_id) REFERENCES auftrag(id) ON DELETE CASCADE,
   FOREIGN KEY (beleg_id) REFERENCES beleg(id) ON DELETE CASCADE,
   CHECK ((auftrag_id IS NULL) <> (beleg_id IS NULL))
