@@ -18,6 +18,7 @@ Live: https://bunwichtig.github.io/t1/ · Repo: https://github.com/bunwichtig/t1
 | `js/positionen.js`, `js/views.js`, `js/ui.js` | Positionseditor, Seiten, Bausteine |
 | `js/plan.js`, `js/plandialog.js` | Monatsplan der Vertragspositionen: Regeln, Termine, Monatsmengen und das Fenster dazu |
 | `js/statistik.js` | Statistikfenster der Übersicht (Plan und Umsatz, Aufteilung, Rechnungen, Verträge) |
+| `js/simulation.js`, `js/simulation-worker.js`, `js/simspeicher.js` | Simulation eines großen Betriebs: erzeugen (im Hintergrund) und getrennt in der IndexedDB ablegen |
 | `data/*.json` | Festdaten (config, kunden, objekte, artikel, auftraege, belege) |
 | `sql/schema.sql` | Entwurf MySQL/MariaDB-Schema |
 | `tools/` | Seed-Skript, XML-Export, Validator |
@@ -42,6 +43,12 @@ Ausnahmen für einzelne Monate stehen in `monate`. Geplante Umsätze rechnen mit
 
 Objekte tragen Leistungsgruppen (Artikelgruppen der Art Leistung), freie Marker und eine Kontaktliste mit Wiedervorlage.
 
+## Simulation
+Unter „Daten“ lässt sich ein großer Betrieb erzeugen: 600 Objekte, 1.300 Aufträge, davon 1.000 Verträge mit Monatsrechnung,
+36 Monate zurück (rund 37.000 Belege, etwa 100 MB im Browser). Er liegt getrennt von den eigenen Daten; oben steht dann „Simulation“.
+Belege entstehen mit denselben Funktionen wie von Hand. Gleicher Stichtag ergibt denselben Betrieb.
+Vereinfacht: Preise bleiben über die drei Jahre gleich, und kein Vertrag beginnt oder endet in dieser Zeit.
+
 ## Nummernkreise
 `{P}` Präfix · `{F}` Filiale · `{JJJJ}` `{JJ}` `{MM}` `{TT}` · `{KD}` Kundennr. · `{OB}` Objektnr. · `{N:5}` lfd. Nr. ·
 `{PZ}` Luhn-Prüfziffer · `{PZA}` alphanumerisches Prüfzeichen (ISO 7064 Mod 37,36). Zähler jährlich oder fortlaufend.
@@ -59,6 +66,7 @@ Objekte tragen Leistungsgruppen (Artikelgruppen der Art Leistung), freie Marker 
 ```bash
 python3 -m http.server 8000   # im Repo-Ordner, dann http://localhost:8000/
 node --test tools/test.js   # Monatsplan, Monatsrechnung, Statistik
+node --test tools/test-simulation.js  # Simulation gegenrechnen
 node tools/seed-belege.js  # Demo-Belege neu erzeugen
 node tools/xml-test.js     # XML aller Demo-Rechnungen nach tools/out/
 ```
