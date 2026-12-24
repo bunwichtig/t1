@@ -3,7 +3,8 @@
 // (Adressen, Firma, Summen, Zahlungsbedingung) als snapshot eingefroren – so bleibt eine
 // geschriebene Rechnung unverändert, auch wenn sich Stammdaten später ändern.
 import { byId, clone, today, uid, monthEnd } from './util.js';
-import { berechne, nummeriere, positionenFuer, monatsPositionen, zahlung } from './calc.js';
+import { berechne, nummeriere, positionenFuer, zahlung } from './calc.js';
+import { monatsPositionen } from './plan.js';
 import { naechsteNummer } from './nummern.js';
 
 export function kundenName(k) {
@@ -66,12 +67,12 @@ export function ausAuftrag(db, auftrag, artId, opts = {}) {
   let pos = clone(auftrag.positionen);
   let von = auftrag.von, bis = auftrag.bis, titel = auftrag.titel;
   if (auftrag.art === 'vertrag' && opts.monat) {
-    pos = monatsPositionen(pos, cfg);
+    pos = monatsPositionen(pos, auftrag, opts.monat, cfg);
     von = opts.monat + '-01'; bis = monthEnd(opts.monat);
     const [y, m] = opts.monat.split('-');
     titel = `${auftrag.titel} – ${m}/${y}`;
   }
-  pos = positionenFuer(art, pos).map(p => ({ ...p, id: uid('p') }));
+  pos = positionenFuer(art, pos).map(({ plan, ...p }) => ({ ...p, id: uid('p') })); // der Monatsplan bleibt beim Auftrag
   return {
     id: uid('b'), art: artId, nr: '', status: 'entwurf', datum: opts.datum || today(),
     auftragId: auftrag.id, objektId: auftrag.objektId, kundeId: objekt?.kundeId || '',

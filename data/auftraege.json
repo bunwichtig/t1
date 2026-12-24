@@ -4,8 +4,10 @@
     "datum": "2026-01-05", "von": "2026-01-01", "bis": "", "bestellnr": "PO-HI-2026-117", "steuerfallId": "", "zahlungsbedingungId": "", "notiz": "Abrechnung monatlich nachträglich.",
     "positionen": [
       { "id": "p1", "typ": "titel", "bezeichnung": "Unterhaltsreinigung" },
-      { "id": "p2", "typ": "artikel", "artikelId": "a1", "nr": "L1001", "bezeichnung": "Unterhaltsreinigung Büroflächen", "langtext": "3.–5. OG, je Einsatz 2,5 Std.", "menge": 2.5, "einheitId": "std", "preis": 30.88, "rabatt": 0, "mwstId": "19", "artId": "leistung", "flag": "normal", "intervallId": "3xwoche" },
-      { "id": "p3", "typ": "artikel", "artikelId": "a3", "nr": "L1003", "bezeichnung": "Glasreinigung innen und außen", "langtext": "Fensterflächen gesamt 420 m², quartalsweise", "menge": 420, "einheitId": "m2", "preis": 2.76, "rabatt": 0, "mwstId": "19", "artId": "leistung", "flag": "normal", "intervallId": "quartal" },
+      { "id": "p2", "typ": "artikel", "artikelId": "a1", "nr": "L1001", "bezeichnung": "Unterhaltsreinigung Büroflächen", "langtext": "3.–5. OG, je Einsatz 2,5 Std.", "menge": 2.5, "einheitId": "std", "preis": 30.88, "rabatt": 0, "mwstId": "19", "artId": "leistung", "flag": "normal", "intervallId": "3xwoche",
+        "plan": { "stufen": [{ "ab": "", "art": "pauschal", "menge": null }, { "ab": "2027-01", "art": "woche", "alle": 1, "tage": [1, 3, 5], "start": "2027-01-01", "menge": null }], "monate": {} } },
+      { "id": "p3", "typ": "artikel", "artikelId": "a3", "nr": "L1003", "bezeichnung": "Glasreinigung innen und außen", "langtext": "Fensterflächen gesamt 420 m², quartalsweise", "menge": 420, "einheitId": "m2", "preis": 2.76, "rabatt": 0, "mwstId": "19", "artId": "leistung", "flag": "normal", "intervallId": "quartal",
+        "plan": { "stufen": [{ "ab": "", "art": "pauschal", "menge": null }, { "ab": "2027-01", "art": "monat", "alle": 3, "start": "2027-01-01", "modus": "wochentag", "nte": [3], "tage": [1], "menge": null }], "monate": {} } },
       { "id": "p4", "typ": "zwischensumme", "bezeichnung": "Summe Reinigung" },
       { "id": "p5", "typ": "titel", "bezeichnung": "Verbrauchsmaterial" },
       { "id": "p6", "typ": "artikel", "artikelId": "a10", "nr": "M2002", "bezeichnung": "Handtuchpapier Zickzack, 2-lagig", "langtext": "", "menge": 4, "einheitId": "kart", "preis": 37.91, "rabatt": 0, "mwstId": "19", "artId": "material", "flag": "normal", "intervallId": "monatlich" },
@@ -28,7 +30,8 @@
     "id": "au3", "nr": "AU-2026-003", "objektId": "o2", "titel": "Treppenhausreinigung Lindenhof", "art": "vertrag", "statusId": "aktiv",
     "datum": "2026-03-01", "von": "2026-03-01", "bis": "", "bestellnr": "", "steuerfallId": "", "zahlungsbedingungId": "", "notiz": "",
     "positionen": [
-      { "id": "p1", "typ": "artikel", "artikelId": "a4", "nr": "L1004", "bezeichnung": "Treppenhausreinigung je Haus", "langtext": "Haus 1, 2 und 3", "menge": 3, "einheitId": "einsatz", "preis": 39.90, "rabatt": 0, "mwstId": "19", "artId": "leistung", "flag": "normal", "intervallId": "woechentlich" },
+      { "id": "p1", "typ": "artikel", "artikelId": "a4", "nr": "L1004", "bezeichnung": "Treppenhausreinigung je Haus", "langtext": "Haus 1, 2 und 3", "menge": 3, "einheitId": "einsatz", "preis": 39.90, "rabatt": 0, "mwstId": "19", "artId": "leistung", "flag": "normal", "intervallId": "woechentlich",
+        "plan": { "stufen": [{ "ab": "", "art": "pauschal", "menge": null }, { "ab": "2027-01", "art": "woche", "alle": 1, "tage": [4], "start": "2027-01-01", "menge": null }], "monate": { "2027-02": { "einsaetze": 3 } } } },
       { "id": "p2", "typ": "artikel", "artikelId": "a7", "nr": "L1007", "bezeichnung": "Winterdienst – Räumen und Streuen", "langtext": "nach Bedarf, Abrechnung nach Einsätzen", "menge": 1, "einheitId": "einsatz", "preis": 61.75, "rabatt": 0, "mwstId": "19", "artId": "leistung", "flag": "bedarf", "intervallId": "" }
     ]
   },

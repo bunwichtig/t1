@@ -16,6 +16,8 @@ Live: https://bunwichtig.github.io/t1/ · Repo: https://github.com/bunwichtig/t1
 | `js/beleg.js` | Belege anlegen, kopieren, festschreiben (Snapshot) |
 | `js/zugferd.js` | ZUGFeRD-XML (EN 16931 / Extended), kommentiert mit BT-Nummern |
 | `js/positionen.js`, `js/views.js`, `js/ui.js` | Positionseditor, Seiten, Bausteine |
+| `js/plan.js`, `js/plandialog.js` | Monatsplan der Vertragspositionen: Regeln, Termine, Monatsmengen und das Fenster dazu |
+| `js/statistik.js` | Statistikfenster der Übersicht (Plan und Umsatz, Aufteilung, Rechnungen, Verträge) |
 | `data/*.json` | Festdaten (config, kunden, objekte, artikel, auftraege, belege) |
 | `sql/schema.sql` | Entwurf MySQL/MariaDB-Schema |
 | `tools/` | Seed-Skript, XML-Export, Validator |
@@ -34,6 +36,11 @@ Belege: Angebot, Auftragsbestätigung, Lieferschein (nur Material, ohne Preise),
 Entwurf = editierbar, live verknüpft. Festschreiben = Nummer ziehen + alles einfrieren (`snapshot`), danach unveränderbar.
 
 Verträge (`art: vertrag`): Positionen mit Menge je Einsatz + Intervall. Monatsrechnung = Menge × Einsätze/Monat.
+Statt des festen Intervalls kann eine Position einen Monatsplan haben (`position.plan`): alle x Wochen, gerade/ungerade
+Kalenderwochen, alle x Monate (z. B. 3. Montag) oder eine feste Anzahl. Regeln gelten ab einem Monat (`stufen`),
+Ausnahmen für einzelne Monate stehen in `monate`. Geplante Umsätze rechnen mit derselben Funktion wie die Monatsrechnung.
+
+Objekte tragen Leistungsgruppen (Artikelgruppen der Art Leistung), freie Marker und eine Kontaktliste mit Wiedervorlage.
 
 ## Nummernkreise
 `{P}` Präfix · `{F}` Filiale · `{JJJJ}` `{JJ}` `{MM}` `{TT}` · `{KD}` Kundennr. · `{OB}` Objektnr. · `{N:5}` lfd. Nr. ·
@@ -51,6 +58,7 @@ Verträge (`art: vertrag`): Positionen mit Menge je Einsatz + Intervall. Monatsr
 ## Lokal testen
 ```bash
 python3 -m http.server 8000   # im Repo-Ordner, dann http://localhost:8000/
+node --test tools/test.js   # Monatsplan, Monatsrechnung, Statistik
 node tools/seed-belege.js  # Demo-Belege neu erzeugen
 node tools/xml-test.js     # XML aller Demo-Rechnungen nach tools/out/
 ```

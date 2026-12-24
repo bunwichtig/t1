@@ -125,8 +125,8 @@ export const CFG_GRUPPEN = [
   ['Firma', [['firma', 'Firmendaten'], ['filialen', 'Filialen / Mandanten']]],
   ['Belege & Zahlung', [['belegarten', 'Belegarten & Nummern'], ['zahlungsbedingungen', 'Zahlungsbedingungen'], ['zahlarten', 'Zahlarten']]],
   ['Steuern', [['mwst', 'MwSt.-Sätze'], ['steuerfaelle', 'Steuerfälle']]],
-  ['Artikel', [['artikelarten', 'Artikelarten'], ['artikelgruppen', 'Artikelgruppen'], ['einheiten', 'Einheiten']]],
-  ['Kunden & Objekte', [['kundengruppen', 'Kundengruppen'], ['preislisten', 'Preislisten'], ['anreden', 'Anreden'], ['funktionen', 'Funktionen'], ['objektarten', 'Objektarten']]],
+  ['Artikel', [['artikelarten', 'Artikelarten'], ['artikelgruppen', 'Artikel- & Leistungsgruppen'], ['einheiten', 'Einheiten']]],
+  ['Kunden & Objekte', [['kundengruppen', 'Kundengruppen'], ['preislisten', 'Preislisten'], ['anreden', 'Anreden'], ['funktionen', 'Funktionen'], ['objektarten', 'Objektarten'], ['kontaktarten', 'Kontaktarten']]],
   ['Aufträge & Verträge', [['auftragsstatus', 'Auftragsstatus'], ['intervalle', 'Intervalle']]]
 ];
 
@@ -140,7 +140,7 @@ export const CFG_LISTEN = {
     spalten: [{ k: 'name', l: 'Bezeichnung' }, { k: 'praefix', l: 'Präfix' }, { k: 'schema', l: 'Nummernschema' }, { k: 'reset', l: 'Zähler', t: 'select', opts: [['jahr', 'jährlich neu'], ['nie', 'fortlaufend']] },
       { k: 'mitPreisen', l: 'Preise', t: 'check' }, { k: 'nurMaterial', l: 'nur Material', t: 'check' }, { k: 'mitOptionen', l: 'Alternativ/Bedarf', t: 'check' }, { k: 'untdid', l: 'E-Rechnung Typ (380/384)' },
       { k: 'kopftext', l: 'Kopftext', t: 'textarea' }, { k: 'fusstext', l: 'Fußtext', t: 'textarea' }] },
-  artikelgruppen: { titel: 'Artikelgruppen', spalten: [{ k: 'name', l: 'Bezeichnung' }, { k: 'artId', l: 'Standard-Art', t: 'select', opts: 'cfg:artikelarten' }] },
+  artikelgruppen: { titel: 'Artikel- & Leistungsgruppen', info: 'Gruppen mit der Standard-Art „Leistung“ stehen am Objekt als Leistungsgruppe zur Auswahl. Die Statistik teilt Umsätze nach der Gruppe des Artikels auf.', spalten: [{ k: 'name', l: 'Bezeichnung' }, { k: 'artId', l: 'Standard-Art', t: 'select', opts: 'cfg:artikelarten' }] },
   artikelarten: { titel: 'Artikelarten', info: '„material“ steuert den Lieferschein (nur Material).', spalten: [{ k: 'name', l: 'Bezeichnung' }] },
   einheiten: { titel: 'Einheiten', info: 'UN/ECE-Code (Rec. 20/21) ist Pflicht für die E-Rechnung: HUR Stunde, H87 Stück, C62 Einheit, MTK m², LS Pauschale, MON Monat, LTR Liter, XCT Karton.',
     spalten: [{ k: 'name', l: 'Anzeige' }, { k: 'unece', l: 'UN/ECE-Code' }] },
@@ -148,7 +148,8 @@ export const CFG_LISTEN = {
   steuerfaelle: { titel: 'Steuerfälle', info: 'Kategorie nach UNCL 5305: S normal, AE Reverse Charge, E steuerbefreit, Z Nullsatz. Der Hinweis wird auf Beleg und in die XML gedruckt.',
     spalten: [{ k: 'name', l: 'Bezeichnung' }, { k: 'kategorie', l: 'Kategorie' }, { k: 'hinweis', l: 'Hinweistext', t: 'textarea' }] },
   objektarten: { titel: 'Objektarten', spalten: [{ k: 'name', l: 'Bezeichnung' }] },
-  intervalle: { titel: 'Intervalle (Verträge)', info: '„pro Monat“ = Einsätze je Monat; Monatsmenge = Menge je Einsatz × pro Monat.', spalten: [{ k: 'name', l: 'Bezeichnung' }, { k: 'proMonat', l: 'pro Monat', t: 'num' }] },
+  kontaktarten: { titel: 'Kontaktarten', info: 'Auswahl für die Kontaktliste am Objekt.', spalten: [{ k: 'name', l: 'Bezeichnung' }] },
+  intervalle: { titel: 'Intervalle (Verträge)', info: '„pro Monat“ = Einsätze je Monat; Monatsmenge = Menge je Einsatz × pro Monat. Genaue Wochentage und Monate stellst du je Position im Monatsplan ein.', spalten: [{ k: 'name', l: 'Bezeichnung' }, { k: 'proMonat', l: 'pro Monat', t: 'num' }] },
   kundengruppen: { titel: 'Kundengruppen', spalten: [{ k: 'name', l: 'Bezeichnung' }] },
   preislisten: { titel: 'Preislisten', info: 'Faktor auf den VK beim Einfügen eines Artikels (0,95 = −5 %).', spalten: [{ k: 'name', l: 'Bezeichnung' }, { k: 'faktor', l: 'Faktor', t: 'num' }] },
   funktionen: { titel: 'Funktionen (Ansprechpartner)', spalten: [{ k: 'name', l: 'Bezeichnung' }] },

@@ -8,6 +8,8 @@ import { kontext, kundenName, ausAuftrag, leererBeleg, kopiereBeleg, festschreib
 import { berechne } from './calc.js';
 import { erzeugeXML, PROFILE } from './zugferd.js';
 import { formatNummer, naechsteNummer } from './nummern.js';
+import { monatswert } from './plan.js';
+import { laufendeVertraege, offeneRechnungen, statistikFenster } from './statistik.js';
 
 export const state = { dirty: false };
 const go = h => { if (location.hash === h) window.dispatchEvent(new HashChangeEvent('hashchange')); else location.hash = h; };
@@ -101,21 +103,21 @@ function speicherLeiste(el, onSave, extra = '') {
 
 // =============================== Übersicht ===============================
 export function dashboard(el) {
-  const re = db.belege.filter(b => b.art === 'RE' && b.status === 'gebucht');
-  const offen = re.filter(b => !b.bezahlt);
+  const offen = offeneRechnungen(db);
   const ueber = offen.filter(b => b.snapshot.zahlung.faellig < today());
   const summeOffen = offen.reduce((s, b) => s + b.snapshot.summen.brutto, 0);
-  const vertr = db.auftraege.filter(a => a.art === 'vertrag' && a.statusId === 'aktiv');
-  const mv = a => a.positionen.filter(p => p.typ === 'artikel' && (p.flag || 'normal') === 'normal')
-    .reduce((t, p) => t + p.menge * (byId(db.config.intervalle, p.intervallId)?.proMonat || 1) * p.preis * (1 - (p.rabatt || 0) / 100), 0);
+  const vertr = laufendeVertraege(db), mv = a => monatswert(a, db.config);
   const vol = vertr.reduce((s, a) => s + mv(a), 0);
+  // Je Objekt zählt nur der jüngste Kontakt: Wer sich seitdem gemeldet hat, ist erledigt
+  const wieder = db.objekte.map(o => ({ o, k: letzterKontakt(o) })).filter(x => x.k?.wieder).sort((a, b) => a.k.wieder.localeCompare(b.k.wieder)).slice(0, 8);
   const entw = db.belege.filter(b => b.status === 'entwurf');
   const h = new Date().getHours(), gruss = h < 11 ? 'Guten Morgen' : h < 18 ? 'Guten Tag' : 'Guten Abend';
-  const kach = (z, l, href, icon) => `<a class="tile" href="${href}"><b>${z}</b><span><svg><use href="#i-${icon}"/></svg>${l}</span></a>`;
+  const kachel = (z, l, icon) => `<b>${z}</b><span><svg><use href="#i-${icon}"/></svg>${l}</span>`;
+  const kach = (z, l, href, icon) => `<a class="tile" href="${href}">${kachel(z, l, icon)}</a>`;
   el.innerHTML = `<div class="hello"><section class="hero"><svg class="welle" viewBox="0 0 340 220"><path d="M0 120c40-30 80-30 120 0s80 30 120 0 80-30 120 0M0 160c40-30 80-30 120 0s80 30 120 0 80-30 120 0M0 80c40-30 80-30 120 0s80 30 120 0 80-30 120 0"/></svg>
       <div><h1>${gruss}.</h1><p>${esc(db.config.firma.name)} · ${new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</p></div>
-      <div class="gross">${eur(vol)}<small>Vertragsvolumen pro Monat (netto) aus ${vertr.length} laufenden Verträgen</small></div></section>
-    <div class="tiles">${kach(eur(summeOffen), `${offen.length} offene Rechnungen${ueber.length ? `, ${ueber.length} überfällig` : ''}`, '#/belege?art=RE', 'belege')}
+      <button type="button" class="gross" data-stat="plan" aria-haspopup="dialog">${eur(vol)}<small>Vertragsvolumen pro Monat${vertr.some(a => a.positionen.some(p => p.plan)) ? ' im Schnitt' : ''} (netto) aus ${vertr.length} laufenden Verträgen</small><span class="mehr">Statistiken ansehen</span></button></section>
+    <div class="tiles"><button type="button" class="tile" data-stat="offen" aria-haspopup="dialog">${kachel(eur(summeOffen), `${offen.length} offene Rechnungen${ueber.length ? `, ${ueber.length} überfällig` : ''}`, 'belege')}</button>
       ${kach(entw.length, 'Entwürfe warten aufs Festschreiben', '#/belege', 'auftraege')}
       ${kach(db.kunden.filter(k => k.status === 'aktiv').length, `aktive Kunden mit ${db.objekte.length} Objekten`, '#/kunden', 'kunden')}
       ${kach(db.artikel.length, 'Artikel und Leistungen', '#/artikel', 'artikel')}</div></div>
@@ -125,8 +127,11 @@ export function dashboard(el) {
       [...db.belege].sort((a, b) => (b.datum + b.erstellt).localeCompare(a.datum + a.erstellt)).slice(0, 8), b => '#/belege/' + b.id) +
     `</div><div><h2>Laufende Verträge</h2>` + tabelle([{ l: 'Nr.', v: a => a.nr }, { l: 'Vertrag', v: a => a.titel }, { l: 'pro Monat', v: a => eur(mv(a)), r: true }], vertr, a => '#/auftraege/' + a.id) +
     (offen.length ? `<h2>Offene Posten</h2>` + tabelle([{ l: 'Fällig', v: b => dDE(b.snapshot.zahlung.faellig) }, { l: 'Kunde', v: belegKunde }, { l: 'Betrag', v: b => eur(b.snapshot.summen.brutto), r: true }],
-      [...offen].sort((a, b) => a.snapshot.zahlung.faellig.localeCompare(b.snapshot.zahlung.faellig)), b => '#/belege/' + b.id) : '') + `</div></div>`;
+      offen, b => '#/belege/' + b.id) : '') +
+    (wieder.length ? `<h2>Wieder melden</h2>` + tabelle([{ l: 'Am', v: x => x.k.wieder <= today() ? badge(dDE(x.k.wieder), 'gelb') : dDE(x.k.wieder), html: true }, { l: 'Objekt', v: x => `${esc(x.o.bezeichnung)}<div class="mut small">${esc(x.k.notiz)}</div>`, html: true }],
+      wieder, x => '#/objekte/' + x.o.id) : '') + `</div></div>`;
   klickbar(el);
+  $$('[data-stat]', el).forEach(b => b.onclick = () => statistikFenster(el, db, b.dataset.stat));
 }
 
 // =============================== Kunden ===============================
@@ -181,11 +186,43 @@ export function kundeDetail(el, [id]) {
 }
 
 // =============================== Objekte ===============================
-export function objekteListe(el) {
-  el.innerHTML = kopf('Objekte', `${db.objekte.length} Einträge`, `${suche()}<a class="btn" href="#/objekte/neu">+ Objekt</a>`) +
-    tabelle([{ l: 'Nr.', v: o => o.nr }, { l: 'Bezeichnung', v: o => o.bezeichnung }, { l: 'Kunde', v: o => kundenName(byId(db.kunden, o.kundeId)) }, { l: 'Art', v: o => nameOf(db.config.objektarten, o.objektartId) },
-      { l: 'Leistungsort', v: o => `${o.objektadresse.strasse}, ${o.objektadresse.ort}` }, { l: 'Aufträge', v: o => db.auftraege.filter(a => a.objektId === o.id).length, r: true }], db.objekte, o => '#/objekte/' + o.id);
+const leistungsgruppen = () => db.config.artikelgruppen.filter(g => g.artId === 'leistung');
+const gruppenNamen = o => (o.leistungsgruppen || []).map(id => nameOf(db.config.artikelgruppen, id, id));
+const alleMarker = () => [...new Set(db.objekte.flatMap(o => o.marker || []))].sort((a, b) => a.localeCompare(b, 'de'));
+const letzterKontakt = o => [...(o.kontakte || [])].sort((a, b) => (b.datum || '').localeCompare(a.datum || ''))[0];
+const GRUPPIERUNG = {
+  leistung: ['Leistungsgruppe', gruppenNamen, 'Ohne Leistungsgruppe'], marker: ['Marker', o => o.marker || [], 'Ohne Marker'],
+  kunde: ['Kunde', o => [kundenName(byId(db.kunden, o.kundeId))], 'Ohne Kunde'], art: ['Objektart', o => [nameOf(db.config.objektarten, o.objektartId)], 'Ohne Objektart'],
+  filiale: ['Filiale', o => [nameOf(db.config.filialen, o.filialeId)], 'Ohne Filiale']
+};
+
+/** Objektliste. Filter und Gruppierung stehen in der Adresse und lassen sich so als Lesezeichen merken. */
+export function objekteListe(el, _, q) {
+  const f = { gruppe: q.get('gruppe') || '', marker: q.get('marker') || '', nach: GRUPPIERUNG[q.get('nach')] ? q.get('nach') : '' };
+  const adresse = x => { const p = new URLSearchParams(Object.entries({ ...f, ...x }).filter(([, w]) => w)).toString(); return '#/objekte' + (p ? '?' + p : ''); };
+  const liste = db.objekte.filter(o => (!f.gruppe || o.leistungsgruppen?.includes(f.gruppe)) && (!f.marker || o.marker?.includes(f.marker)));
+  const wahl = (k, l, opts) => `<label>${l} <select data-f="${k}">${opts.map(([w, t]) => `<option value="${esc(w)}"${w === f[k] ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
+  const spalten = [{ l: 'Nr.', v: o => o.nr },
+    { l: 'Bezeichnung', v: o => `${esc(o.bezeichnung)}${o.marker?.length ? `<div class="mks">${o.marker.map(m => `<a class="mk" href="${esc(adresse({ marker: m }))}">${esc(m)}</a>`).join('')}</div>` : ''}`, html: true },
+    { l: 'Kunde', v: o => kundenName(byId(db.kunden, o.kundeId)) }, { l: 'Leistungsgruppen', v: o => gruppenNamen(o).join(', ') },
+    { l: 'Ort', v: o => o.objektadresse.ort },
+    { l: 'Letzter Kontakt', v: o => { const k = letzterKontakt(o); return k ? `${dDE(k.datum)} ${nameOf(db.config.kontaktarten, k.art)}` : ''; } },
+    { l: 'Aufträge', v: o => db.auftraege.filter(a => a.objektId === o.id).length, r: true }];
+  const tab = l => tabelle(spalten, l, o => '#/objekte/' + o.id);
+  let inhalt = tab(liste);
+  if (f.nach && liste.length) {
+    const [, werte, ohne] = GRUPPIERUNG[f.nach], gruppen = new Map();
+    liste.forEach(o => { const w = werte(o).filter(Boolean); (w.length ? w : ['']).forEach(x => gruppen.set(x, [...(gruppen.get(x) || []), o])); });
+    inhalt = [...gruppen].sort(([a], [b]) => !a - !b || a.localeCompare(b, 'de')).map(([n, l]) => `<section class="grp"><h2>${esc(n || ohne)} <small class="mut">${l.length}</small></h2>${tab(l)}</section>`).join('');
+  }
+  el.innerHTML = kopf('Objekte', liste.length === db.objekte.length ? `${liste.length} Einträge` : `${liste.length} von ${db.objekte.length} Einträgen`, `${suche()}<a class="btn" href="#/objekte/neu">+ Objekt</a>`) +
+    `<div class="filter">${wahl('gruppe', 'Leistungsgruppe', [['', 'Alle'], ...leistungsgruppen().map(g => [g.id, g.name])])}
+      ${wahl('marker', 'Marker', [['', 'Alle'], ...[...new Set([...alleMarker(), ...(f.marker ? [f.marker] : [])])].map(m => [m, m])])}
+      ${wahl('nach', 'Gruppieren nach', [['', 'Nicht gruppieren'], ...Object.entries(GRUPPIERUNG).map(([k, [n]]) => [k, n])])}
+      ${f.gruppe || f.marker ? `<a href="${esc(adresse({ gruppe: '', marker: '' }))}">Filter aufheben</a>` : ''}</div>` + inhalt;
+  $$('[data-f]', el).forEach(s => s.onchange = () => go(adresse({ [s.dataset.f]: s.value })));
   filterbar(el); klickbar(el);
+  $('.q', el).addEventListener('input', () => $$('.grp', el).forEach(g => g.hidden = !$('tbody tr:not([hidden])', g)));
 }
 
 export function objektDetail(el, [id], q) {
@@ -196,27 +233,70 @@ export function objektDetail(el, [id], q) {
     const kd = byId(db.kunden, q.get('kunde')) || db.kunden[0];
     o = { id: uid('o'), nr: naechsteNr(db.objekte, 0, 'OB-'), kundeId: kd?.id, bezeichnung: '', objektartId: 'buero', filialeId: db.config.firma.standardFilialeId, status: 'aktiv', steuerfallId: 'normal', zahlungsbedingungId: '',
       objektadresse: { ...leerAdr(), name: kd ? kundenName(kd) : '', strasse: kd?.strasse || '', plz: kd?.plz || '', ort: kd?.ort || '' }, rechnungsadresse: leerAdr(), lieferadresse: leerAdr() };
-  } else o = clone(byId(db.objekte, id));
+  } else o = clone(byId(db.objekte, id) || null);
   if (!o) { el.innerHTML = '<p>Objekt nicht gefunden.</p>'; return; }
+  o.leistungsgruppen ??= []; o.marker ??= []; o.kontakte ??= [];
+  o.kontakte.sort((a, b) => (b.datum || '').localeCompare(a.datum || ''));
   const kd = byId(db.kunden, o.kundeId);
   const aps = (kd?.ansprechpartner || []).filter(a => (a.objektIds || []).includes(o.id));
+  // Gruppen, die in den Aufträgen vorkommen, aber am Objekt noch fehlen
+  const ausAuftraegen = () => { const da = new Set(db.auftraege.filter(a => a.objektId === o.id).flatMap(a => a.positionen.map(p => byId(db.artikel, p.artikelId)?.gruppeId))); return leistungsgruppen().filter(g => da.has(g.id) && !o.leistungsgruppen.includes(g.id)); };
   el.innerHTML = kopf(neu ? 'Neues Objekt' : esc(o.bezeichnung), neu ? '' : `${esc(o.nr)} · Kunde <a href="#/kunden/${kd?.id}">${esc(kundenName(kd))}</a>`,
     neu ? '' : `<a class="btn ghost" href="#/auftraege/neu?objekt=${o.id}">+ Auftrag</a><a class="btn ghost" href="#/belege/neu?objekt=${o.id}">+ freier Beleg</a><button class="btn ghost danger" id="del">Löschen</button>`) +
-    `<form class="frm" onsubmit="return false">${formular(OBJEKT, o)}</form>
+    `<form class="frm" onsubmit="return false">${formular(OBJEKT.slice(0, 1), o)}
+      <fieldset class="sec"><legend>Gruppen & Marker</legend><div id="gruppen"></div></fieldset>
+      <fieldset class="sec"><legend>Kontakte</legend><div id="kontakte"></div><button type="button" class="btn s ghost" id="koadd">+ Kontakt</button></fieldset>
+      ${formular(OBJEKT.slice(1), o)}</form>
     ${neu ? '' : `<h2>Ansprechpartner</h2>${aps.length ? `<div class="tw"><table class="list"><tbody>${aps.map(a => `<tr><td>${esc(a.vorname)} ${esc(a.nachname)}</td><td>${esc(nameOf(db.config.funktionen, a.funktionId))}</td><td>${esc(a.telefon || a.mobil)}</td><td>${esc(a.email)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="mut">Zuordnung beim Kunden unter „Ansprechpartner“.</p>'}
     <h2>Aufträge</h2>${tabelle([{ l: 'Nr.', v: a => a.nr }, { l: 'Titel', v: a => a.titel }, { l: 'Art', v: a => a.art === 'vertrag' ? 'Vertrag' : 'Einzel' }, { l: 'Status', v: a => nameOf(db.config.auftragsstatus, a.statusId) }],
       db.auftraege.filter(a => a.objektId === o.id), a => '#/auftraege/' + a.id)}
     <h2>Belege</h2>${tabelle([{ l: 'Datum', v: b => dDE(b.datum) }, { l: 'Art', v: b => artName(b.art) }, { l: 'Nummer', v: b => b.nr || '—' }, { l: 'Status', v: belegStatus, html: true }, { l: 'Betrag', v: b => eur(belegSumme(b)), r: true }],
       db.belege.filter(b => b.objektId === o.id), b => '#/belege/' + b.id)}`}`;
   detailRahmen(el, 'objekte', o.id);
+
+  const gruppen = () => {
+    const fehlt = ausAuftraegen(), vorschlag = alleMarker().filter(m => !o.marker.includes(m));
+    $('#gruppen', el).innerHTML = `<div class="g4"><div class="fld w4"><span class="pl-l">Leistungsgruppen</span><div class="chips">${leistungsgruppen().map(g => `<label class="chk"><input type="checkbox" data-gruppe="${esc(g.id)}"${o.leistungsgruppen.includes(g.id) ? ' checked' : ''}> ${esc(g.name)}</label>`).join('')}</div>
+        ${fehlt.length ? `<button type="button" class="btn s ghost gr-auto" data-uebernehmen>Aus den Aufträgen übernehmen: ${esc(fehlt.map(g => g.name).join(', '))}</button>` : ''}</div>
+      <div class="fld w4"><label for="mkneu">Marker</label><div class="mks">${o.marker.map((m, i) => `<span class="mk">${esc(m)}<button type="button" data-mkweg="${i}" aria-label="Marker ${esc(m)} entfernen">✕</button></span>`).join('')}
+        <input id="mkneu" list="mkliste" maxlength="40" placeholder="Marker schreiben, Enter" autocomplete="off" enterkeyhint="done"><button type="button" class="btn s ghost" data-mkadd>Hinzufügen</button></div>
+        <datalist id="mkliste">${vorschlag.map(m => `<option value="${esc(m)}">`).join('')}</datalist></div></div>`;
+  };
+  const markerDazu = fokus => {
+    const i = $('#mkneu', el), neue = i.value.split(',').map(t => t.trim()).filter(Boolean); if (!neue.length) return;
+    neue.forEach(t => { const m = alleMarker().find(x => x.toLowerCase() === t.toLowerCase()) || t; if (!o.marker.some(x => x.toLowerCase() === m.toLowerCase())) o.marker.push(m); });
+    gruppen(); mark(); if (fokus) $('#mkneu', el).focus();
+  };
+  const kontakte = () => {
+    $('#kontakte', el).innerHTML = o.kontakte.map((k, i) => `<div class="ko">
+      ${feld({ k: 'datum', l: 'Datum', t: 'date' }, k.datum, `kontakte.${i}.datum`)}${feld({ k: 'art', l: 'Art', t: 'select', opts: 'cfg:kontaktarten' }, k.art, `kontakte.${i}.art`)}
+      ${feld({ k: 'notiz', l: 'Notiz', ph: 'Was wurde besprochen?' }, k.notiz, `kontakte.${i}.notiz`)}${feld({ k: 'wieder', l: 'Wieder melden am', t: 'date' }, k.wieder, `kontakte.${i}.wieder`)}
+      <button type="button" class="btn s ghost danger" data-koweg="${i}" aria-label="Kontakt vom ${dDE(k.datum)} entfernen">✕</button></div>`).join('') || '<p class="mut">Noch keine Kontakte. Trag hier Anrufe, E-Mails und Besuche ein.</p>';
+  };
+  gruppen(); kontakte();
   const abw = () => ['rechnungsadresse', 'lieferadresse'].forEach(p => $$(`[data-k^="${p}."]:not([data-k$="abweichend"])`, el).forEach(i => i.closest('.fld').classList.toggle('aus', !o[p].abweichend)));
   binde($('form', el), o, (k) => { mark(); if (k.endsWith('abweichend')) abw(); });
   abw(); klickbar(el);
+  const form = $('form', el);
+  form.addEventListener('change', e => {
+    const g = e.target.dataset.gruppe; if (!g) return;
+    o.leistungsgruppen = e.target.checked ? [...o.leistungsgruppen, g] : o.leistungsgruppen.filter(x => x !== g);
+    gruppen(); mark(); $(`[data-gruppe="${CSS.escape(g)}"]`, el).focus();
+  });
+  form.addEventListener('keydown', e => { if (e.target.id === 'mkneu' && (e.key === 'Enter' || e.key === ',')) { e.preventDefault(); markerDazu(true); } });
+  form.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if ('uebernehmen' in b.dataset) { o.leistungsgruppen.push(...ausAuftraegen().map(g => g.id)); gruppen(); mark(); }
+    else if ('mkadd' in b.dataset) markerDazu(true);
+    else if (b.dataset.mkweg) { o.marker.splice(Number(b.dataset.mkweg), 1); gruppen(); mark(); $('#mkneu', el).focus(); }
+    else if (b.dataset.koweg) { o.kontakte.splice(Number(b.dataset.koweg), 1); kontakte(); mark(); }
+    else if (b.id === 'koadd') { o.kontakte.unshift({ id: uid('ko'), datum: today(), art: db.config.kontaktarten[0]?.id || '', notiz: '', wieder: '' }); kontakte(); mark(); $('[data-k="kontakte.0.notiz"]', el).focus(); }
+  });
   if (!neu) $('#del').onclick = async () => {
     if (db.auftraege.some(a => a.objektId === o.id) || db.belege.some(b => b.objektId === o.id)) return toast('Objekt hat Aufträge oder Belege.', 'err');
     if (confirm('Objekt löschen?')) { await del('objekte', o.id); state.dirty = false; go('#/objekte'); }
   };
-  const mark = speicherLeiste(el, async () => { await put('objekte', clone(o)); if (neu) go('#/objekte/' + o.id); });
+  const mark = speicherLeiste(el, async () => { markerDazu(); await put('objekte', clone(o)); if (neu) go('#/objekte/' + o.id); });
 }
 
 // =============================== Artikel ===============================
@@ -274,21 +354,22 @@ export function auftragDetail(el, [id], q) {
        <h2>Belege</h2>${tabelle([{ l: 'Datum', v: b => dDE(b.datum) }, { l: 'Art', v: b => artName(b.art) }, { l: 'Nummer', v: b => b.nr || '—' }, { l: 'Zeitraum', v: b => b.leistungVon ? dDE(b.leistungVon) + '–' + dDE(b.leistungBis) : '' }, { l: 'Status', v: belegStatus, html: true }, { l: 'Betrag', v: b => eur(belegSumme(b)), r: true }], belege, b => '#/belege/' + b.id)}`}`;
   detailRahmen(el, 'auftraege', a.id);
   const steuerfall = () => a.steuerfallId || objekt()?.steuerfallId || 'normal';
-  let pe = positionsEditor($('#pos', el), a.positionen, { vertrag: a.art === 'vertrag', steuerfall, kunde, onChange: () => mark() });
+  let pe = positionsEditor($('#pos', el), a.positionen, { vertrag: a.art === 'vertrag', auftrag: a, steuerfall, kunde, onChange: () => mark() });
   binde($('form', el), a, k => {
     mark();
     if (k === 'art') {
       const neuEl = document.createElement('div'); neuEl.id = 'pos'; $('#pos', el).replaceWith(neuEl);
-      pe = positionsEditor(neuEl, a.positionen, { vertrag: a.art === 'vertrag', steuerfall, kunde, onChange: () => mark() });
+      pe = positionsEditor(neuEl, a.positionen, { vertrag: a.art === 'vertrag', auftrag: a, steuerfall, kunde, onChange: () => mark() });
       const vz = $('.vertragszeile', el); if (vz) vz.hidden = a.art !== 'vertrag';
     }
-    if (k === 'steuerfallId' || k === 'objektId') pe.render();
+    if (['steuerfallId', 'objektId', 'von', 'bis', 'datum'].includes(k)) pe.render();
   });
   klickbar(el);
   el.addEventListener('click', async e => {
     const b = e.target.closest('[data-beleg]'); if (!b) return;
     if (state.dirty) { await put('auftraege', clone(a)); state.dirty = false; $('#dirty').textContent = ''; }
     const beleg = ausAuftrag(db, a, b.dataset.beleg, b.dataset.monat ? { monat: $('#monat').value } : {});
+    if (b.dataset.monat && !beleg.positionen.some(p => p.typ === 'artikel')) return toast('Laut Plan gibt es in diesem Monat keine Einsätze.', 'err');
     if (!beleg.positionen.length) return toast('Keine passenden Positionen (Lieferschein braucht Material-Positionen).', 'err');
     await put('belege', beleg); go('#/belege/' + beleg.id);
   });

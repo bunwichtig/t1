@@ -323,6 +323,24 @@
       "artId": "material"
     }
   ],
+  "kontaktarten": [
+    {
+      "id": "anruf",
+      "name": "Anruf"
+    },
+    {
+      "id": "mail",
+      "name": "E-Mail"
+    },
+    {
+      "id": "besuch",
+      "name": "Besuch"
+    },
+    {
+      "id": "brief",
+      "name": "Brief"
+    }
+  ],
   "objektarten": [
     {
       "id": "buero",

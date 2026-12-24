@@ -32,12 +32,20 @@ let adapter = jsonAdapter;
 export const db = {};
 export const lokal = new Set();
 
+// Listen und Felder, die nach der ersten Fassung dazukamen. Ältere Browserdaten und Importe bekommen sie beim Laden.
+export const KONTAKTARTEN = [{ id: 'anruf', name: 'Anruf' }, { id: 'mail', name: 'E-Mail' }, { id: 'besuch', name: 'Besuch' }, { id: 'brief', name: 'Brief' }];
+function ergaenze() {
+  if (!Array.isArray(db.config.kontaktarten)) db.config.kontaktarten = KONTAKTARTEN.map(k => ({ ...k }));
+  for (const o of db.objekte) { o.leistungsgruppen ??= []; o.marker ??= []; o.kontakte ??= []; }
+}
+
 export async function init(a = jsonAdapter) {
   adapter = a;
   await Promise.all(SAMMLUNGEN.map(async n => {
     const { daten, lokal: l } = await adapter.laden(n);
     db[n] = daten; if (l) lokal.add(n);
   }));
+  ergaenze();
   return db;
 }
 
@@ -57,5 +65,7 @@ export async function zuruecksetzen() { await adapter.zuruecksetzen(); lokal.cle
 
 export function exportAlles() { return { app: 'T1', version: db.config?.version || 1, exportiert: new Date().toISOString(), ...Object.fromEntries(SAMMLUNGEN.map(n => [n, db[n]])) }; }
 export async function importAlles(o) {
-  for (const n of SAMMLUNGEN) if (o[n]) { db[n] = o[n]; await save(n); }
+  for (const n of SAMMLUNGEN) if (o[n]) db[n] = o[n];
+  ergaenze();
+  for (const n of SAMMLUNGEN) if (o[n]) await save(n);
 }

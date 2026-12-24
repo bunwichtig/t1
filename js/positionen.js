@@ -1,10 +1,12 @@
 // Positionseditor für Aufträge und Beleg-Entwürfe.
 // Positionstypen: artikel · text · titel · zwischensumme
 // Kennzeichen (flag): normal · alternativ · bedarf  (Alternativ/Bedarf zählen nicht in die Summe)
-import { esc, eur, num2, uid, r2, byId } from './util.js';
+import { esc, eur, num2, uid, r2, byId, today } from './util.js';
 import { berechne, nummeriere } from './calc.js';
 import { db } from './store.js';
 import { optionen } from './ui.js';
+import { monatswert, beschreibe, stufeFuer } from './plan.js';
+import { planDialog } from './plandialog.js';
 
 const FLAGS = [['normal', 'normal'], ['alternativ', 'Alternativ'], ['bedarf', 'Bedarf']];
 
@@ -18,7 +20,7 @@ export function neuePosition(typ) {
 /**
  * @param el   Container
  * @param pos  Array (wird direkt verändert)
- * @param o    { vertrag:bool, readonly:bool, steuerfall:()=>id, kunde:()=>kunde, onChange:()=>void }
+ * @param o    { vertrag:bool, auftrag, readonly:bool, steuerfall:()=>id, kunde:()=>kunde, onChange:()=>void }
  */
 export function positionsEditor(el, pos, o = {}) {
   const cfg = db.config;
@@ -30,6 +32,9 @@ export function positionsEditor(el, pos, o = {}) {
     const st = s.steuern.map(g => `<div><span>${g.kat === 'AE' ? 'Reverse Charge § 13b' : g.kat === 'E' ? 'steuerfrei § 19' : 'MwSt. ' + num2(g.satz) + ' %'} auf ${eur(g.basis)}</span><b>${eur(g.betrag)}</b></div>`).join('');
     return { s, html: `<div class="sum"><div><span>Netto</span><b>${eur(s.netto)}</b></div>${st}<div class="tot"><span>Gesamt</span><b>${eur(s.brutto)}</b></div></div>` };
   }
+
+  // Verträge: aktuelle Regel und Knopf zum Monatsplan, direkt unter der Bezeichnung
+  const planZeile = (p, i) => `<div class="plz"><button type="button" class="btn s ghost" data-plan="${i}" aria-haspopup="dialog">Monatsplan</button>${p.plan ? `<span>${esc(beschreibe(stufeFuer(p.plan, today().slice(0, 7)), p, cfg))}${p.plan.stufen.some(x => x.ab > today().slice(0, 7)) ? ', später geändert' : ''}</span>` : ''}</div>`;
 
   function render() {
     const nr = nummeriere(pos), { s, html } = summen();
@@ -46,33 +51,30 @@ export function positionsEditor(el, pos, o = {}) {
         <td class="pnr">${nr[i]}</td>
         <td>${ro ? esc(p.nr) : `<input list="t1-artikel" data-i="${i}" data-f="nr" value="${esc(p.nr)}" class="nr" placeholder="Art.-Nr.">`}</td>
         <td class="bez">${ro ? esc(p.bezeichnung) : inp('bezeichnung', p.bezeichnung, i, 'text', 'wide')}
-          ${ro ? (p.langtext ? `<div class="lt">${esc(p.langtext)}</div>` : '') : `<textarea data-i="${i}" data-f="langtext" rows="1" placeholder="Langtext …">${esc(p.langtext)}</textarea>`}</td>
+          ${ro ? (p.langtext ? `<div class="lt">${esc(p.langtext)}</div>` : '') : `<textarea data-i="${i}" data-f="langtext" rows="1" placeholder="Langtext …">${esc(p.langtext)}</textarea>`}${o.vertrag && !ro ? planZeile(p, i) : ''}</td>
         <td class="r">${ro ? num2(p.menge) : inp('menge', p.menge, i, 'number', 'n')}</td>
         <td>${ro ? esc(byId(cfg.einheiten, p.einheitId)?.name) : sel('einheitId', p.einheitId, 'cfg:einheiten', i)}</td>
         <td class="r">${ro ? num2(p.preis) : inp('preis', p.preis, i, 'number', 'n')}</td>
         <td class="r">${ro ? (p.rabatt ? num2(p.rabatt) : '') : inp('rabatt', p.rabatt, i, 'number', 'n s')}</td>
         <td>${ro ? esc(byId(cfg.mwst, p.mwstId)?.satz) + ' %' : sel('mwstId', p.mwstId, cfg.mwst.map(m => [m.id, m.satz + ' %']), i)}</td>
         <td>${ro ? (fl !== 'normal' ? fl : '') : sel('flag', fl, FLAGS, i)}</td>
-        ${o.vertrag ? `<td>${ro ? esc(byId(cfg.intervalle, p.intervallId)?.name) : sel('intervallId', p.intervallId, [['', '–'], ...optionen('cfg:intervalle')], i)}</td>` : ''}
+        ${o.vertrag ? `<td>${ro ? esc(byId(cfg.intervalle, p.intervallId)?.name) : p.plan && !p.plan.stufen.some(x => x.art === 'pauschal') ? '<span class="mut small">laut Plan</span>' : sel('intervallId', p.intervallId, [['', '–'], ...optionen('cfg:intervalle')], i)}</td>` : ''}
         <td class="r" data-sum="${i}">${fl === 'normal' ? eur(z.summe) : `<s>${eur(z.summe)}</s>`}</td><td>${act}</td></tr>`;
     };
     el.innerHTML = `<div class="tw"><table class="pos"><thead><tr><th>Pos</th><th>Art.-Nr.</th><th>Bezeichnung / Langtext</th><th class="r">Menge</th><th>Einh.</th><th class="r">Preis €</th><th class="r">Rab. %</th><th>MwSt</th><th>Option</th>${o.vertrag ? '<th>Intervall</th>' : ''}<th class="r">Gesamt</th><th></th></tr></thead>
       <tbody>${pos.map(zeile).join('') || `<tr><td colspan="12" class="leer">Noch keine Positionen.</td></tr>`}</tbody></table></div>
       ${ro ? '' : `<div class="padd"><button data-add="artikel" class="btn s">+ Artikel</button><button data-add="text" class="btn s ghost">+ Text</button><button data-add="titel" class="btn s ghost">+ Titel</button><button data-add="zwischensumme" class="btn s ghost">+ Zwischensumme</button></div>`}
-      <div class="sumw">${o.vertrag ? `<p class="mut">Vertrag: Menge je Einsatz. Monatsmenge = Menge × Intervall (z. B. 3× pro Woche = 13 Einsätze).<br>Monatsvolumen netto: <b>${eur(monatsvolumen())}</b></p>` : '<span></span>'}${html}</div>
+      <div class="sumw">${o.vertrag ? `<p class="mut">Vertrag: Menge je Einsatz. Monatsmenge = Menge × Einsätze, aus dem Intervall (z. B. 3× pro Woche = 13) oder aus dem Monatsplan.<br>Monatsvolumen netto${pos.some(p => p.plan) ? ' im Schnitt' : ''}: <b data-vol>${eur(volumen())}</b></p>` : '<span></span>'}${html}</div>
       <datalist id="t1-artikel">${db.artikel.filter(a => a.aktiv !== false).map(a => `<option value="${esc(a.nr)}">${esc(a.bezeichnung)}</option>`).join('')}</datalist>`;
   }
 
-  function monatsvolumen() {
-    return r2(pos.filter(p => p.typ === 'artikel' && (p.flag || 'normal') === 'normal')
-      .reduce((s, p) => s + (Number(p.menge) || 0) * (Number(byId(cfg.intervalle, p.intervallId)?.proMonat) || 1) * (Number(p.preis) || 0) * (1 - (Number(p.rabatt) || 0) / 100), 0));
-  }
+  const volumen = () => monatswert({ ...o.auftrag, positionen: pos }, cfg);
 
   function artikelUebernehmen(p, a) {
     const k = o.kunde ? o.kunde() : null;
     const faktor = Number(byId(cfg.preislisten, k?.preislisteId)?.faktor) || 1;
     Object.assign(p, { artikelId: a.id, nr: a.nr, bezeichnung: a.bezeichnung, langtext: a.langtext || '', einheitId: a.einheitId, preis: r2(a.vk * faktor),
-      rabatt: Number(k?.rabatt) || 0, mwstId: a.mwstId, artId: a.artId });
+      rabatt: Number(k?.rabatt) || 0, mwstId: a.mwstId, artId: a.artId, gruppeId: a.gruppeId });
   }
 
   el.addEventListener('input', e => {
@@ -85,6 +87,7 @@ export function positionsEditor(el, pos, o = {}) {
     const { s, html } = summen();
     el.querySelectorAll('[data-sum]').forEach(td => { const z = s.zeilen[td.dataset.sum]; td.innerHTML = (pos[td.dataset.sum].flag || 'normal') === 'normal' ? eur(z.summe) : `<s>${eur(z.summe)}</s>`; });
     el.querySelector('.sum').outerHTML = html;
+    const vol = el.querySelector('[data-vol]'); if (vol) vol.textContent = eur(volumen());
     o.onChange && o.onChange();
   });
   el.addEventListener('change', e => {
@@ -94,6 +97,10 @@ export function positionsEditor(el, pos, o = {}) {
   });
   el.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.plan) {
+      const p = pos[b.dataset.plan];
+      return planDialog(el.closest('.page') || document.body, p, o.auftrag, plan => { if (plan) p.plan = plan; else delete p.plan; render(); o.onChange && o.onChange(); });
+    }
     const i = Number(b.dataset.i);
     if (b.dataset.add) pos.push(neuePosition(b.dataset.add));
     else if (b.dataset.a === 'del') pos.splice(i, 1);
