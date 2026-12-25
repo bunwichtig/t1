@@ -9,7 +9,9 @@
 //
 // Für die spätere Datenbank genügt es, einen anderen Adapter zu setzen, der dieselben
 // Methoden anbietet (laden, speichern, zuruecksetzen; wahlweise speichernEinen und loeschen für einzelne
-// Datensätze). Die Oberfläche spricht nur mit db/put/del/save.
+// Datensätze, dazu festschreiben, wenn der Server die Nummern vergibt). Die Oberfläche spricht nur mit db/put/del/save.
+import { clone } from './util.js';
+import { festschreiben as vergebeLokal } from './beleg.js';
 import { simAdapter, simulationsInfo } from './simspeicher.js';
 
 export const SAMMLUNGEN = ['config', 'kunden', 'objekte', 'artikel', 'auftraege', 'belege'];
@@ -32,6 +34,13 @@ export const jsonAdapter = {
 export const apiAdapter = base => ({
   async laden(name) { const r = await fetch(`${base}/${name}`); return { daten: await r.json(), lokal: false }; },
   async speichern(name, daten) { await fetch(`${base}/${name}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(daten) }); },
+  // Nummern vergibt nur der Server (server/festschreiben.js). Eine wiederholte Anfrage liefert dieselbe Nummer.
+  async festschreiben(b) {
+    const r = await fetch(`${base}/belege/${b.id}/festschreiben`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ version: b.version }) });
+    const a = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(a.fehler || `Server antwortet mit ${r.status}`);
+    return a;
+  },
   async zuruecksetzen() {}
 });
 
@@ -85,6 +94,28 @@ export async function put(name, obj) {
 export async function del(name, id) {
   db[name] = db[name].filter(x => x.id !== id);
   if (adapter.loeschen) { await adapter.loeschen(name, id); lokal.add(name); } else await save(name);
+}
+
+/** Schreibt einen Entwurf fest und liefert den fertigen Beleg. Schlägt es fehl, bleiben Entwurf und Zähler, wie sie waren. */
+export async function schreibeFest(entwurf) {
+  const b = clone(entwurf), i = db.belege.findIndex(x => x.id === b.id), alt = db.belege[i];
+  if (adapter.festschreiben) {
+    await put('belege', b);
+    const { nr, gebucht, snapshot, version } = await adapter.festschreiben(b);
+    return db.belege[db.belege.findIndex(x => x.id === b.id)] = { ...b, nr, gebucht, snapshot, version, status: 'gebucht' };
+  }
+  const zaehler = db.config.zaehler;
+  try {
+    vergebeLokal(db, b);
+    if (db.belege.some(x => x.nr === b.nr && x.id !== b.id)) throw new Error(`Die Nummer ${b.nr} gibt es schon. Bitte Nummernschema in den Einstellungen prüfen.`);
+    await save('config');
+    return await put('belege', b);
+  } catch (e) {
+    db.config.zaehler = zaehler;
+    if (i >= 0) db.belege[i] = alt; else db.belege = db.belege.filter(x => x.id !== b.id);
+    await save('config').catch(() => {});
+    throw e;
+  }
 }
 
 export async function zuruecksetzen() { await adapter.zuruecksetzen(); lokal.clear(); }

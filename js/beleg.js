@@ -102,14 +102,18 @@ export function kopiereBeleg(db, b, artId) {
   };
 }
 
-/** Festschreiben: Nummer ziehen, Zähler erhöhen, Kontext einfrieren. Verändert b und db.config.zaehler. */
-export function festschreiben(db, b) {
-  if (b.status !== 'entwurf') throw new Error('Beleg ist schon festgeschrieben.');
-  const k = kontext(b, db);
-  const n = naechsteNummer(db.config, b.art, {
+/** Nächste Nummer für einen Entwurf, ohne sie zu vergeben: { nr, key, next } */
+export function nummerFuer(db, b, k = kontext(b, db)) {
+  return naechsteNummer(db.config, b.art, {
     datum: b.datum, filiale: k.objekt?.filiale || byId(db.config.filialen, db.config.firma.standardFilialeId)?.kuerzel || '',
     kundennr: k.kunde?.nr, objektnr: k.objekt?.nr
   });
+}
+
+/** Festschreiben: Nummer ziehen, Zähler erhöhen, Kontext einfrieren. Verändert b und db.config.zaehler. */
+export function festschreiben(db, b) {
+  if (b.status !== 'entwurf') throw new Error('Beleg ist schon festgeschrieben.');
+  const n = nummerFuer(db, b);
   db.config.zaehler = { ...(db.config.zaehler || {}), [n.key]: n.next };
   b.nr = n.nr; b.status = 'gebucht'; b.gebucht = new Date().toISOString();
   b.snapshot = kontext({ ...b, snapshot: null }, db);

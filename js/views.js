@@ -1,14 +1,14 @@
 // Alle Seiten der Anwendung. Jede Seite: (el, params) => void, rendert in el.
 import { esc, eur, num2, dDE, today, uid, clone, byId, nameOf, getP } from './util.js';
-import { db, put, del, save, exportAlles, exportSammlung, importAlles, zuruecksetzen, lokal, simulation, waehleBestand, SAMMLUNGEN } from './store.js';
+import { db, put, del, save, schreibeFest, exportAlles, exportSammlung, importAlles, zuruecksetzen, lokal, simulation, waehleBestand, SAMMLUNGEN } from './store.js';
 import { simulationsInfo, loescheSimulation } from './simspeicher.js';
 import { $, $$, formular, binde, tabelle, sucheInTabellen, toast, download, badge, feld, optionen } from './ui.js';
 import { KUNDE, ANSPRECHPARTNER, OBJEKT, ARTIKEL, AUFTRAG, BELEG_KOPF, FIRMA, CFG_LISTEN, CFG_GRUPPEN } from './schema.js';
 import { positionsEditor } from './positionen.js';
-import { kontext, kundenName, ausAuftrag, leererBeleg, kopiereBeleg, festschreiben } from './beleg.js';
+import { kontext, kundenName, ausAuftrag, leererBeleg, kopiereBeleg, nummerFuer } from './beleg.js';
 import { berechne } from './calc.js';
 import { erzeugeXML, PROFILE } from './zugferd.js';
-import { formatNummer, naechsteNummer } from './nummern.js';
+import { formatNummer, naechsteNummer, pruefeSchema } from './nummern.js';
 import { monatswert } from './plan.js';
 import { laufendeVertraege, offeneRechnungen, statistikFenster } from './statistik.js';
 
@@ -429,10 +429,10 @@ export function belegDetail(el, [id]) {
 function belegEntwurf(el, b) {
   const art = byId(db.config.belegarten, b.art);
   const objekt = byId(db.objekte, b.objektId), kunde = () => byId(db.kunden, b.kundeId);
-  const vorschau = () => naechsteNummer(db.config, b.art, { datum: b.datum, filiale: byId(db.config.filialen, objekt?.filialeId)?.kuerzel, kundennr: kunde()?.nr, objektnr: objekt?.nr }).nr;
+  const vorschau = () => nummerFuer(db, b).nr;
   el.innerHTML = kopf(`${esc(art.name)} – Entwurf`, `${esc(kundenName(kunde()))} · ${esc(objekt?.bezeichnung || '')}${b.auftragId ? ` · <a href="#/auftraege/${b.auftragId}">Auftrag</a>` : ''}`,
     `<button class="btn ghost danger" id="del">Entwurf löschen</button><button class="btn ghost" id="pv">Vorschau</button><button class="btn" id="fix">Festschreiben</button>`) +
-    `<p class="hinweis">Nächste Nummer beim Festschreiben: <b id="nrv">${esc(vorschau())}</b>. Danach ist der Beleg unveränderbar (GoBD); Korrekturen per Gutschrift/Storno.</p>
+    `<p class="hinweis">Voraussichtliche Nummer: <b id="nrv">${esc(vorschau())}</b>. Endgültig vergeben wird sie beim Festschreiben. Danach ist der Beleg unveränderbar (GoBD); Korrekturen per Gutschrift/Storno.</p>
      <form class="frm" onsubmit="return false">${formular(BELEG_KOPF, b)}</form><h2>Positionen</h2><div id="pos"></div><div id="pvw"></div>`;
   const steuerfall = () => kontext(b, db).steuerfall.id;
   positionsEditor($('#pos', el), b.positionen, { steuerfall, kunde, onChange: () => mark() });
@@ -441,8 +441,10 @@ function belegEntwurf(el, b) {
   $('#pv').onclick = () => { const v = $('#pvw'); v.innerHTML = v.innerHTML ? '' : `<h2>Vorschau</h2><div class="paper">${dokument(b, kontext(b, db))}</div>`; };
   $('#fix').onclick = async () => {
     if (!b.positionen.some(p => p.typ === 'artikel')) return toast('Keine Positionen.', 'err');
-    if (!confirm(`${art.name} jetzt mit Nummer ${vorschau()} festschreiben?`)) return;
-    festschreiben(db, b); await save('config'); await put('belege', b); state.dirty = false; toast(`${art.name} ${b.nr} festgeschrieben`); window.dispatchEvent(new HashChangeEvent('hashchange'));
+    if (!confirm(`${art.name} jetzt festschreiben? Voraussichtliche Nummer: ${vorschau()}`)) return;
+    const knopf = $('#fix'); if (knopf.disabled) return; knopf.disabled = true;
+    let fest; try { fest = await schreibeFest(b); } catch (e) { knopf.disabled = false; return toast(`Nicht festgeschrieben: ${e.message}`, 'err'); }
+    state.dirty = false; toast(`${art.name} ${fest.nr} festgeschrieben`); window.dispatchEvent(new HashChangeEvent('hashchange'));
   };
   const mark = speicherLeiste(el, async () => { await put('belege', clone(b)); });
 }
@@ -569,7 +571,7 @@ export function einstellungen(el, [tab = 'firma']) {
 
 function nummernVorschau(c) {
   const ctx = { datum: today(), filiale: byId(c.filialen, c.firma.standardFilialeId)?.kuerzel || 'SN', kundennr: '10001', objektnr: 'OB-0001' };
-  return `<div id="nv"><h2>Vorschau & Zählerstände</h2><div class="tw"><table class="list"><thead><tr><th>Belegart</th><th>Schema</th><th>nächste Nummer</th><th class="r">Zähler aktuell</th></tr></thead><tbody>${
+  return `<div id="nv"><h2>Vorschau & Zählerstände</h2>${c.belegarten.flatMap(a => pruefeSchema(a, c.belegarten).map(w => `<div class="msg warn"><b>${esc(a.name)}:</b> ${esc(w)}</div>`)).join('')}<div class="tw"><table class="list"><thead><tr><th>Belegart</th><th>Schema</th><th>nächste Nummer</th><th class="r">Zähler aktuell</th></tr></thead><tbody>${
     c.belegarten.map(a => { let nr; try { nr = naechsteNummer(c, a.id, ctx); } catch (e) { nr = { nr: 'Fehler', key: '' }; }
       return `<tr><td>${esc(a.name)}</td><td><code>${esc(a.schema)}</code></td><td><code>${esc(nr.nr)}</code></td><td class="r">${c.zaehler?.[nr.key] ?? 0} <span class="mut">(${esc(nr.key)})</span></td></tr>`; }).join('')}</tbody></table></div>
     <p class="mut small">Vorschau mit Kunde 10001, Objekt OB-0001, Filiale ${esc(ctx.filiale)}, heutigem Datum.</p></div>`;

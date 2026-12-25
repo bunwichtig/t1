@@ -21,7 +21,8 @@ Live: https://bunwichtig.github.io/t1/ · Repo: https://github.com/bunwichtig/t1
 | `js/statistik.js` | Statistikfenster der Übersicht mit 17 Auswertungen; neue Aufteilungen in `AUFTEILUNG`, Reihenfolge in `ANSICHTEN` |
 | `js/simulation.js`, `js/simulation-worker.js`, `js/simspeicher.js` | Simulation eines großen Betriebs: erzeugen (im Hintergrund) und getrennt in der IndexedDB ablegen |
 | `data/*.json` | Festdaten (config, kunden, objekte, artikel, auftraege, belege) |
-| `sql/schema.sql` | Entwurf MySQL/MariaDB-Schema |
+| `sql/schema.sql`, `sql/schutz.sql` | MySQL/MariaDB-Schema; Trigger, die festgeschriebene Belege und Zähler schützen |
+| `server/` | Node.js-Server, vergibt Rechnungsnummern ohne Doppelte; Anleitung in `server/README.md` |
 | `tools/` | Seed-Skript, XML-Export, Validator |
 
 ## Darstellung
@@ -54,6 +55,7 @@ Vereinfacht: Preise bleiben über die drei Jahre gleich, und kein Vertrag beginn
 ## Nummernkreise
 `{P}` Präfix · `{F}` Filiale · `{JJJJ}` `{JJ}` `{MM}` `{TT}` · `{KD}` Kundennr. · `{OB}` Objektnr. · `{N:5}` lfd. Nr. ·
 `{PZ}` Luhn-Prüfziffer · `{PZA}` alphanumerisches Prüfzeichen (ISO 7064 Mod 37,36). Zähler jährlich oder fortlaufend.
+Die Einstellungen warnen bei Schemas, die doppelte Nummern ergeben würden. Mit Datenbank vergibt nur der Server die Nummer (`server/festschreiben.js`), der Browser zeigt sie vorher als voraussichtlich an.
 
 ## E-Rechnung (ZUGFeRD)
 - Profile: **EN 16931 (Comfort)** und **Extended**, Syntax UN/CEFACT CII.
@@ -69,6 +71,7 @@ Vereinfacht: Preise bleiben über die drei Jahre gleich, und kein Vertrag beginn
 python3 -m http.server 8000   # im Repo-Ordner, dann http://localhost:8000/
 node --test tools/test.js   # Monatsplan, Monatsrechnung, Statistik
 node --test tools/test-simulation.js  # Simulation gegenrechnen
+cd server && npm install && npm test  # Nummernvergabe unter Last, braucht MySQL/MariaDB
 node tools/seed-belege.js  # Demo-Belege neu erzeugen
 node tools/xml-test.js     # XML aller Demo-Rechnungen nach tools/out/
 ```
