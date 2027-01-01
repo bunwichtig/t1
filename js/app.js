@@ -30,7 +30,10 @@ function route() {
   el.className = 'page'; el.tabIndex = -1; main.replaceChildren(el);
   el.focus({ preventScroll: true }); // Bild auf/ab und Pfeiltasten scrollen auch die feste Fläche (Layout C)
   $$('#nav a').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#/' + (seite || '')));
-  document.body.classList.remove('menu');
+  $('#mehr').toggleAttribute('data-aktiv', !!$('#nav-rest [aria-current]')); // am Handy steckt der aktive Eintrag evtl. unter „Mehr“
+  const nav = $('#nav'), akt = $('#nav [aria-current]');
+  if (akt && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = akt.offsetLeft - (nav.clientWidth - akt.offsetWidth) / 2; // Menüband am Handy
+  menue(false);
   try {
     if (!r) el.innerHTML = '<p>Seite nicht gefunden.</p>';
     else if (Array.isArray(r)) (params.length || seite === 'einstellungen' ? r[1] : r[0])(el, params, q);
@@ -51,7 +54,20 @@ window.addEventListener('scroll', titelLeiste, { passive: true, capture: true })
 window.addEventListener('beforeunload', e => { if (V.state.dirty) { e.preventDefault(); e.returnValue = ''; } });
 document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 's') { const b = $('#save'); if (b) { e.preventDefault(); b.click(); } } });
 umschalter($('#dp-btn'), $('#dp'));
-$('#burger').onclick = () => document.body.classList.toggle('menu');
+/** Schublade (Layout A) bzw. „Mehr“ (Layout C) am Handy */
+function menue(auf) {
+  document.body.classList.toggle('menu', auf);
+  $('#mehr').setAttribute('aria-expanded', auf);
+}
+$('#burger').onclick = $('#mehr').onclick = () => menue(!document.body.classList.contains('menu'));
+// Tippen daneben schließt nur und öffnet nicht gleich die Zeile darunter
+document.addEventListener('click', e => {
+  if (!document.body.classList.contains('menu') || e.target.closest('#burger,#nav')) return;
+  e.preventDefault(); e.stopPropagation(); menue(false);
+}, true);
+$('#nav').addEventListener('click', e => { if (e.target.closest('a')) menue(false); }); // auch beim Eintrag der offenen Seite
+matchMedia('(max-width:820px)').addEventListener('change', () => menue(false));
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('menu')) { menue(false); $('#mehr').focus(); } });
 
 // Erst nach dem Laden auf Seitenwechsel hören, vorher fehlen die Daten
 bestandsAdapter().then(init).then(() => { window.addEventListener('hashchange', route); route(); aktuellHalten(() => !V.state.dirty && !document.querySelector('dialog[open]')); }).catch(e => { $('#view').innerHTML = `<div class="msg err">Daten konnten nicht geladen werden: ${e.message}</div>`; });
